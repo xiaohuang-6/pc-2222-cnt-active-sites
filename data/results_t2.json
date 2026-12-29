@@ -1,0 +1,238 @@
+{
+  "theorem": "T2_wulff_winterbottom_ice_ih",
+  "precision_dps": 80,
+  "sympy_verified": {
+    "f_WB_basal": "(1 - c)/2",
+    "basal_minus_CNT": "c*(1 - c^2)/4",
+    "max_abs_basal_minus_CNT_exact": "1/(6*sqrt(3))",
+    "max_abs_basal_minus_CNT_arb": "0.096225044864937627418",
+    "max_at_cos_theta": "+/- 1/sqrt(3) (54.7356 deg and 125.2644 deg)",
+    "f_WB_pI_c_ge_0": "(1 - c)*(3 - c)/6",
+    "f_WB_pI_c_lt_0": "1 - (1 + c)*(3 + c)/6",
+    "max_abs_pI_minus_CNT_at_c": "0.62283903060710992146",
+    "max_abs_pI_minus_CNT_arb": "0.056153749369706351722",
+    "f_WB_pII_top": "(2/3)*(1 - c)^2 (1/2 <= c <= 1)",
+    "f_WB_pII_mid": "1/2 - (2/3)*c (-1/2 <= c <= 1/2)",
+    "f_WB_pII_bot": "1 - (2/3)*(1 + c)^2 (-1 <= c <= -1/2)",
+    "max_abs_pII_minus_CNT_at_c": "1/3",
+    "max_abs_pII_minus_CNT_arb": "0.018518518518518518519",
+    "basal_active_site_shift": "-(1/2)*a_site*Delta_c_site (for covered site, R_tilde=1 unchanged)"
+  },
+  "espinosa2016_tip4p_ice": {
+    "gamma_basal_mJ_m2": 27.2,
+    "gamma_pI_mJ_m2": 31.6,
+    "gamma_pII_mJ_m2": 30.7,
+    "gamma_avg_mJ_m2": 29.8,
+    "uncertainty_mJ_m2": 0.8,
+    "pII_over_pI_ratio": "0.971518987342",
+    "hex_truncation_threshold_sqrt3_over_2": "0.866025403784",
+    "pII_absent_on_equilibrium_wulff_prism": true,
+    "wulff_hex_to_iso_sphere_barrier_ratio": "1.69756450734",
+    "gamma_wulff_eff_mJ_m2": "35.5488066408",
+    "selectivity_eta_switch_at_dgs_pI_15": "1.01148320248"
+  },
+  "angle_table": [
+    {
+      "theta_deg": 15,
+      "cos_theta": "0.9659258262890683",
+      "f_CNT": "0.0008608965365583090",
+      "f_WB_basal": "0.01703708685546586",
+      "f_WB_pI": "0.01155156612265770",
+      "f_WB_pII": "0.0007740328760551666",
+      "ratio_basal_to_CNT": "19.7899354127",
+      "ratio_pI_to_CNT": "13.4180655074",
+      "diff_basal_minus_CNT": "0.016176190318908"
+    },
+    {
+      "theta_deg": 30,
+      "cos_theta": "0.8660254037844386",
+      "f_CNT": "0.01286071037125326",
+      "f_WB_basal": "0.06698729810778068",
+      "f_WB_pI": "0.04764973081037424",
+      "f_WB_pII": "0.01196612828741514",
+      "ratio_basal_to_CNT": "5.20867791701",
+      "ratio_pI_to_CNT": "3.70506211825",
+      "diff_basal_minus_CNT": "0.054126587736527"
+    },
+    {
+      "theta_deg": 45,
+      "cos_theta": "0.7071067811865475",
+      "f_CNT": "0.05805826175840780",
+      "f_WB_basal": "0.1464466094067262",
+      "f_WB_pI": "0.1119288125423017",
+      "f_WB_pII": "0.05719095841793663",
+      "ratio_basal_to_CNT": "2.52240774993",
+      "ratio_pI_to_CNT": "1.92787054163",
+      "diff_basal_minus_CNT": "0.088388347648318"
+    },
+    {
+      "theta_deg": 54.735610317,
+      "cos_theta": "0.5773502691931221",
+      "f_CNT": "0.1150998205385013",
+      "f_WB_basal": "0.2113248654034390",
+      "f_WB_pI": "0.1706553760941470",
+      "f_WB_pII": "0.1190885299674176",
+      "ratio_basal_to_CNT": "1.83601385662",
+      "ratio_pI_to_CNT": "1.48267282517",
+      "diff_basal_minus_CNT": "0.096225044864938"
+    },
+    {
+      "theta_deg": 60,
+      "cos_theta": "0.5000000000000000",
+      "f_CNT": "0.1562500000000000",
+      "f_WB_basal": "0.2500000000000000",
+      "f_WB_pI": "0.2083333333333333",
+      "f_WB_pII": "0.1666666666666667",
+      "ratio_basal_to_CNT": "1.60000000000",
+      "ratio_pI_to_CNT": "1.33333333333",
+      "diff_basal_minus_CNT": "0.093750000000000"
+    },
+    {
+      "theta_deg": 75,
+      "cos_theta": "0.2588190451025208",
+      "f_CNT": "0.3102201133056729",
+      "f_WB_basal": "0.3705904774487396",
+      "f_WB_pI": "0.3386185196162829",
+      "f_WB_pII": "0.3274539699316528",
+      "ratio_basal_to_CNT": "1.19460493228",
+      "ratio_pI_to_CNT": "1.09154276300",
+      "diff_basal_minus_CNT": "0.060370364143067"
+    },
+    {
+      "theta_deg": 90,
+      "cos_theta": "0e-80",
+      "f_CNT": "0.5000000000000000",
+      "f_WB_basal": "0.5000000000000000",
+      "f_WB_pI": "0.5000000000000000",
+      "f_WB_pII": "0.5000000000000000",
+      "ratio_basal_to_CNT": "1.00000000000",
+      "ratio_pI_to_CNT": "1.00000000000",
+      "diff_basal_minus_CNT": "0e-79"
+    },
+    {
+      "theta_deg": 105,
+      "cos_theta": "-0.2588190451025208",
+      "f_CNT": "0.6897798866943271",
+      "f_WB_basal": "0.6294095225512604",
+      "f_WB_pI": "0.6613814803837171",
+      "f_WB_pII": "0.6725460300683472",
+      "ratio_basal_to_CNT": "0.912478798951",
+      "ratio_pI_to_CNT": "0.958829755900",
+      "diff_basal_minus_CNT": "-0.060370364143067"
+    },
+    {
+      "theta_deg": 120,
+      "cos_theta": "-0.5000000000000000",
+      "f_CNT": "0.8437500000000000",
+      "f_WB_basal": "0.7500000000000000",
+      "f_WB_pI": "0.7916666666666667",
+      "f_WB_pII": "0.8333333333333333",
+      "ratio_basal_to_CNT": "0.888888888889",
+      "ratio_pI_to_CNT": "0.938271604938",
+      "diff_basal_minus_CNT": "-0.093750000000000"
+    },
+    {
+      "theta_deg": 135,
+      "cos_theta": "-0.7071067811865475",
+      "f_CNT": "0.9419417382415922",
+      "f_WB_basal": "0.8535533905932738",
+      "f_WB_pI": "0.8880711874576983",
+      "f_WB_pII": "0.9428090415820634",
+      "ratio_basal_to_CNT": "0.906163678644",
+      "ratio_pI_to_CNT": "0.942809041582",
+      "diff_basal_minus_CNT": "-0.088388347648318"
+    },
+    {
+      "theta_deg": 150,
+      "cos_theta": "-0.8660254037844386",
+      "f_CNT": "0.9871392896287467",
+      "f_WB_basal": "0.9330127018922193",
+      "f_WB_pI": "0.9523502691896258",
+      "f_WB_pII": "0.9880338717125849",
+      "ratio_basal_to_CNT": "0.945168236838",
+      "ratio_pI_to_CNT": "0.964757739050",
+      "diff_basal_minus_CNT": "-0.054126587736527"
+    }
+  ],
+  "orientation_switching_nonselective": [
+    {
+      "Delta_gamma_mJ_m2": 0,
+      "theta_basal_deg": "90.00000000",
+      "theta_pI_deg": "90.00000000",
+      "c_pII_on_pI_prism": "0",
+      "f_WB_basal": "0.500000000000",
+      "f_WB_pI": "0.500000000000",
+      "f_WB_pII": "0.500000000000",
+      "f_CNT_at_basal_angle": "0.500000000000",
+      "ratio_WB_basal_over_CNT": "1.000000000",
+      "winner_nonselective": "tie"
+    },
+    {
+      "Delta_gamma_mJ_m2": 5,
+      "theta_basal_deg": "79.40745067",
+      "theta_pI_deg": "80.89595087",
+      "c_pII_on_pI_prism": "0.1370293360",
+      "f_WB_basal": "0.408088235294",
+      "f_WB_pI": "0.398687443252",
+      "f_WB_pII": "0.408647109305",
+      "f_CNT_at_basal_angle": "0.363685252296",
+      "ratio_WB_basal_over_CNT": "1.122091789",
+      "winner_nonselective": "pI"
+    },
+    {
+      "Delta_gamma_mJ_m2": 10,
+      "theta_basal_deg": "68.42942170",
+      "theta_pI_deg": "71.55128477",
+      "c_pII_on_pI_prism": "0.2740586721",
+      "f_WB_basal": "0.316176470588",
+      "f_WB_pI": "0.305720237141",
+      "f_WB_pII": "0.317294218611",
+      "f_CNT_at_basal_angle": "0.236687900723",
+      "ratio_WB_basal_over_CNT": "1.335837065",
+      "winner_nonselective": "pI"
+    },
+    {
+      "Delta_gamma_mJ_m2": 15,
+      "theta_basal_deg": "56.53203993",
+      "theta_pI_deg": "61.66125237",
+      "c_pII_on_pI_prism": "0.4110880081",
+      "f_WB_basal": "0.224264705882",
+      "f_WB_pI": "0.221098381670",
+      "f_WB_pII": "0.225941327916",
+      "f_CNT_at_basal_angle": "0.128325341409",
+      "ratio_WB_basal_over_CNT": "1.747626022",
+      "winner_nonselective": "pI"
+    },
+    {
+      "Delta_gamma_mJ_m2": 20,
+      "theta_basal_deg": "42.66792549",
+      "theta_pI_deg": "50.73475209",
+      "c_pII_on_pI_prism": "0.5481173442",
+      "f_WB_basal": "0.132352941176",
+      "f_WB_pI": "0.144821876836",
+      "f_WB_pII": "0.136131956428",
+      "f_CNT_at_basal_angle": "0.0479149704865",
+      "ratio_WB_basal_over_CNT": "2.762246117",
+      "winner_nonselective": "basal"
+    },
+    {
+      "Delta_gamma_mJ_m2": 25,
+      "theta_basal_deg": "23.20257306",
+      "theta_pI_deg": "37.70789691",
+      "c_pII_on_pI_prism": "0.6851466802",
+      "f_WB_basal": "0.0404411764706",
+      "f_WB_pI": "0.0768907226406",
+      "f_WB_pII": "0.0660884086555",
+      "f_CNT_at_basal_angle": "0.00477418408432",
+      "ratio_WB_basal_over_CNT": "8.470803755",
+      "winner_nonselective": "basal"
+    }
+  ],
+  "crosscheck_inputs": {
+    "max_basal_diff": 0.09622504486493763,
+    "max_pI_diff": 0.05615374936970635,
+    "max_pII_diff": 0.018518518518518517,
+    "wulff_to_iso_ratio": 1.697564507338633,
+    "eta_switch_15": 1.0114832024782354
+  }
+}

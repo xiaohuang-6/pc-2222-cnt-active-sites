@@ -1,0 +1,270 @@
+{
+  "theorem": "T1_line_tension_generalized_cnt",
+  "precision_dps": 80,
+  "sympy_verified": {
+    "classical_limit_residual": "0",
+    "modified_young_equation": "tau_tilde = R_tilde * sqrt(1 - c^2) * (c_inf - c)",
+    "exact_critical_radius": "R_tilde_star = 1 (identically for all c_inf, tau_tilde)",
+    "exact_barrier_ratio": "f_LT(c; c_inf) = (2+c)(1-c)^2/4 + (3/4)(1-c^2)(c_inf - c)",
+    "envelope_theorem_df_dtau": "(3/2)*sqrt(1 - c^2) = (3/2)*sin(theta_star)",
+    "second_deriv_at_zero": "-(3/2)*c_inf/(1 - c_inf^2)",
+    "fold_locus": "c_fold = (c_inf + sqrt(c_inf^2 + 8))/4",
+    "zero_barrier_locus": "4*c^2 - (3*c_inf - 4)*c - (2 + 3*c_inf) = 0",
+    "finite_drop_linear_residual": "(3/2*sin(theta_inf) - 3/(4*alpha)*sin^2(theta_inf))*tau_tilde",
+    "finite_drop_cancellation_alpha": "sin(theta_inf)/2",
+    "tau_fold_at_90deg": "-1/2",
+    "f_at_fold_90deg_exact": "1/2 - sqrt(2)/2",
+    "f_at_fold_90deg_arb": "-0.20710678118654752440",
+    "note_90deg": "At theta_inf=90 deg, f_LT hits 0 at tau_zero before fold at tau=-1/2 (negative f at fold)."
+  },
+  "theta_grid_80dps": [
+    {
+      "theta_inf_deg": 30,
+      "cos_theta_inf": "0.86602540378443864676",
+      "f_CNT": "0.012860710371253261195",
+      "df_dtau_lin": "0.75000000000000000000",
+      "c_fold": "0.95601632383356166701",
+      "theta_fold_deg": "17.05643285239961",
+      "tau_fold": "-0.026395548549529696637",
+      "f_at_fold": "-0.0043769768276839190669",
+      "c_zero": "0.91114264319665035873",
+      "theta_zero_deg": "24.33626298293518",
+      "tau_zero": "-0.018592413313722989808",
+      "zero_arb_resid_upper": "2.817e-81",
+      "first_negative_tau_event": "zero_barrier"
+    },
+    {
+      "theta_inf_deg": 45,
+      "cos_theta_inf": "0.70710678118654752440",
+      "f_CNT": "0.058058261758407797249",
+      "df_dtau_lin": "1.0606601717798212866",
+      "c_fold": "0.90564568215229943996",
+      "theta_fold_deg": "25.08961353596577",
+      "tau_fold": "-0.084187493712869598805",
+      "f_at_fold": "-0.020306799045225952206",
+      "c_zero": "0.80702757847685327322",
+      "theta_zero_deg": "36.19347385720823",
+      "tau_zero": "-0.059004604595717564081",
+      "zero_arb_resid_upper": "5.641e-81",
+      "first_negative_tau_event": "zero_barrier"
+    },
+    {
+      "theta_inf_deg": 60,
+      "cos_theta_inf": "0.50000000000000000000",
+      "f_CNT": "0.15625000000000000000",
+      "df_dtau_lin": "1.2990381056766579701",
+      "c_fold": "0.84307033081725358248",
+      "theta_fold_deg": "32.53422655237138",
+      "tau_fold": "-0.18450436491409524790",
+      "f_at_fold": "-0.056916278655292756934",
+      "c_zero": "0.67373336487871875283",
+      "theta_zero_deg": "47.64413420700899",
+      "tau_zero": "-0.12838453131102802275",
+      "zero_arb_resid_upper": "1.333e-80",
+      "first_negative_tau_event": "zero_barrier"
+    },
+    {
+      "theta_inf_deg": 75,
+      "cos_theta_inf": "0.25881904510252076235",
+      "f_CNT": "0.31022011330567285090",
+      "df_dtau_lin": "1.4488887394336024301",
+      "c_fold": "0.77476581930637186259",
+      "theta_fold_deg": "39.21619423179453",
+      "tau_fold": "-0.32620647593289121762",
+      "f_at_fold": "-0.11949134972999574480",
+      "c_zero": "0.52251769250966164712",
+      "theta_zero_deg": "58.49871464020780",
+      "tau_zero": "-0.22483696703651998380",
+      "zero_arb_resid_upper": "1.944e-80",
+      "first_negative_tau_event": "zero_barrier"
+    },
+    {
+      "theta_inf_deg": 90,
+      "cos_theta_inf": "0e-80",
+      "f_CNT": "0.50000000000000000000",
+      "df_dtau_lin": "1.5000000000000000000",
+      "c_fold": "0.70710678118654752440",
+      "theta_fold_deg": "45.00000000000000",
+      "tau_fold": "-0.50000000000000000000",
+      "f_at_fold": "-0.20710678118654752440",
+      "c_zero": "0.36602540378443864676",
+      "theta_zero_deg": "68.52929856756004",
+      "tau_zero": "-0.34062501931660664019",
+      "zero_arb_resid_upper": "2.272e-80",
+      "first_negative_tau_event": "zero_barrier"
+    },
+    {
+      "theta_inf_deg": 110,
+      "cos_theta_inf": "-0.34202014332566873304",
+      "f_CNT": "0.74651291835721607776",
+      "df_dtau_lin": "1.4095389311788625761",
+      "c_fold": "0.62675272028818586700",
+      "theta_fold_deg": "51.18905159410793",
+      "tau_fold": "-0.75488546216191113477",
+      "f_at_fold": "-0.34967982747308619502",
+      "c_zero": "0.17061192642223898916",
+      "theta_zero_deg": "80.17660035269022",
+      "tau_zero": "-0.50511601346160641379",
+      "zero_arb_resid_upper": "3.314e-80",
+      "first_negative_tau_event": "zero_barrier"
+    },
+    {
+      "theta_inf_deg": 130,
+      "cos_theta_inf": "-0.64278760968653932632",
+      "f_CNT": "0.91569461818520578648",
+      "df_dtau_lin": "1.1490666646784670528",
+      "c_fold": "0.56443997737962615694",
+      "theta_fold_deg": "55.63658862680121",
+      "tau_fold": "-0.99653512213630111875",
+      "f_at_fold": "-0.49533385867779390382",
+      "c_zero": "0.011986856087252712127",
+      "theta_zero_deg": "89.31318728848486",
+      "tau_zero": "-0.65472742354140428671",
+      "zero_arb_resid_upper": "4.367e-80",
+      "first_negative_tau_event": "zero_barrier"
+    },
+    {
+      "theta_inf_deg": 150,
+      "cos_theta_inf": "-0.86602540378443864676",
+      "f_CNT": "0.98713928962874673880",
+      "df_dtau_lin": "0.75000000000000000000",
+      "c_fold": "0.52300362194134234363",
+      "theta_fold_deg": "58.46605496167047",
+      "tau_fold": "-1.1839117471402880800",
+      "f_at_fold": "-0.61330108886361734257",
+      "c_zero": "-0.096261603580097292864",
+      "theta_zero_deg": "95.52393719267164",
+      "tau_zero": "-0.76618907006789812761",
+      "zero_arb_resid_upper": "3.946e-80",
+      "first_negative_tau_event": "zero_barrier"
+    }
+  ],
+  "wvb2009_90deg_predictions": [
+    {
+      "R_star": 4,
+      "tau_tilde": "-0.1497695852534562",
+      "theta_star_deg": "81.2850366265",
+      "f_CNT": "0.5",
+      "f_LT_exact": "0.2762001168467542",
+      "f_LT_linear": "0.2753456221198157",
+      "rel_shift_pct": "-44.75997663"
+    },
+    {
+      "R_star": 5,
+      "tau_tilde": "-0.1198156682027650",
+      "theta_star_deg": "83.0676087160",
+      "f_CNT": "0.5",
+      "f_LT_exact": "0.3207112424838874",
+      "f_LT_linear": "0.3202764976958525",
+      "rel_shift_pct": "-35.85775150"
+    },
+    {
+      "R_star": 6,
+      "tau_tilde": "-0.09984639016897081",
+      "theta_star_deg": "84.2405028783",
+      "f_CNT": "0.5",
+      "f_LT_exact": "0.3504811534728114",
+      "f_LT_linear": "0.3502304147465438",
+      "rel_shift_pct": "-29.90376931"
+    },
+    {
+      "R_star": 8,
+      "tau_tilde": "-0.07488479262672811",
+      "theta_star_deg": "85.6932130361",
+      "f_CNT": "0.5",
+      "f_LT_exact": "0.3877782398203397",
+      "f_LT_linear": "0.3876728110599078",
+      "rel_shift_pct": "-22.44435204"
+    },
+    {
+      "R_star": 10,
+      "tau_tilde": "-0.05990783410138249",
+      "theta_star_deg": "86.5592678045",
+      "f_CNT": "0.5",
+      "f_LT_exact": "0.4101921458501702",
+      "f_LT_linear": "0.4101382488479263",
+      "rel_shift_pct": "-17.96157083"
+    },
+    {
+      "R_star": 15,
+      "tau_tilde": "-0.03993855606758833",
+      "theta_star_deg": "87.7092489125",
+      "f_CNT": "0.5",
+      "f_LT_exact": "0.4401081113778200",
+      "f_LT_linear": "0.4400921658986175",
+      "rel_shift_pct": "-11.97837772"
+    }
+  ],
+  "atmospheric_ice_scaling_illustrative": [
+    {
+      "DeltaT_K": 5,
+      "R_star_nm": "10.60569381",
+      "tau_tilde_1e-11N": "0.03164059568",
+      "lin_shift_90deg_1e-11N": "0.04746089352",
+      "tau_tilde_5e-11N": "0.1582029784",
+      "lin_shift_90deg_5e-11N": "0.2373044676",
+      "tau_tilde_1e-10N": "0.3164059568",
+      "lin_shift_90deg_1e-10N": "0.4746089352"
+    },
+    {
+      "DeltaT_K": 10,
+      "R_star_nm": "5.302846906",
+      "tau_tilde_1e-11N": "0.06328119136",
+      "lin_shift_90deg_1e-11N": "0.09492178704",
+      "tau_tilde_5e-11N": "0.3164059568",
+      "lin_shift_90deg_5e-11N": "0.4746089352",
+      "tau_tilde_1e-10N": "0.6328119136",
+      "lin_shift_90deg_1e-10N": "0.9492178704"
+    },
+    {
+      "DeltaT_K": 20,
+      "R_star_nm": "2.651423453",
+      "tau_tilde_1e-11N": "0.1265623827",
+      "lin_shift_90deg_1e-11N": "0.1898435741",
+      "tau_tilde_5e-11N": "0.6328119136",
+      "lin_shift_90deg_5e-11N": "0.9492178704",
+      "tau_tilde_1e-10N": "1.265623827",
+      "lin_shift_90deg_1e-10N": "1.898435741"
+    },
+    {
+      "DeltaT_K": 30,
+      "R_star_nm": "1.767615635",
+      "tau_tilde_1e-11N": "0.1898435741",
+      "lin_shift_90deg_1e-11N": "0.2847653611",
+      "tau_tilde_5e-11N": "0.9492178704",
+      "lin_shift_90deg_5e-11N": "1.423826806",
+      "tau_tilde_1e-10N": "1.898435741",
+      "lin_shift_90deg_1e-10N": "2.847653611"
+    },
+    {
+      "DeltaT_K": 40,
+      "R_star_nm": "1.325711726",
+      "tau_tilde_1e-11N": "0.2531247655",
+      "lin_shift_90deg_1e-11N": "0.3796871482",
+      "tau_tilde_5e-11N": "1.265623827",
+      "lin_shift_90deg_5e-11N": "1.898435741",
+      "tau_tilde_1e-10N": "2.531247655",
+      "lin_shift_90deg_1e-10N": "3.796871482"
+    }
+  ],
+  "edge_pinned_2506_16978_check": {
+    "formula": "gamma* = -cos(theta+phi1)*[cos(theta+phi1+phi2)-cos(theta)]/sin(phi2)",
+    "phi1_deg": 0,
+    "phi2_deg": 30,
+    "theta_eval_deg": 125,
+    "gamma_star_at_125deg": "-0.38169372477703772866",
+    "gamma_N_at_Rc50nm_sigma0p07": "-1.335928036719632e-9",
+    "scan_min_theta_deg": "127.50000",
+    "scan_min_gamma_star": "-0.3836634939894802"
+  },
+  "crosscheck_inputs": {
+    "theta_inf_deg": 90,
+    "R_star": 5,
+    "gamma_wvb": 0.434,
+    "tau_wvb": -0.26,
+    "f_LT_exact_float": 0.3207112424838874,
+    "tau_fold_90_float": -0.5,
+    "f_fold_90_float": -0.20710678118654752,
+    "gstar_2506_125_float": -0.3816937247770377
+  }
+}

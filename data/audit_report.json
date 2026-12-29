@@ -1,0 +1,260 @@
+{
+  "audit_version": "1.0",
+  "pc_id": "PC-2222",
+  "summary": {
+    "checked_by_calculation_count": 10,
+    "flagged_count": 8,
+    "manual_reading_only_count": 17
+  },
+  "checked_by_calculation": [
+    {
+      "id": "AUD-01",
+      "source": "arXiv:2510.01420v1 (Table IV, PNG 2510_p3.png)",
+      "claim_checked": "Monotonic decrease of checkerboard heterogeneous nucleation rate log10(R_het) with increasing kT/eps_AA from 0.511 to 0.512",
+      "computed": 0.2337,
+      "reference": 0.0,
+      "metric": "delta_log10_R = log10(R(0.512)) - log10(R(0.511))",
+      "se_diff_from_95CI": 0.043498,
+      "z_score": 5.3727,
+      "threshold": 0.0,
+      "flagged": true,
+      "note": "Printed value rises by +0.2337 dec (+5.37 SE under 95% CI = 1.96*SE) from T*=0.511 (-9.6795+/-0.0554) to T*=0.512 (-9.4458+/-0.0648), outside non-overlapping 95% CIs."
+    },
+    {
+      "id": "AUD-02",
+      "source": "arXiv:2510.01420v1 (Tables V & VI, PNGs 2510_p6.png, 2510_p8.png)",
+      "claim_checked": "Consistency of Table VI fitted (A, C) parameters with Eqs. (14)-(15) ln-vs-log10 convention and WLS refit of Table V",
+      "computed": -0.167759,
+      "reference": -0.1708,
+      "metric": "WLS slope C_hom (log10 units, Tm=0.619) vs printed -0.1708",
+      "A_wls_log10": 4.99,
+      "A_pub": 5.136,
+      "fc_uni_calc": 0.381733,
+      "fc_uni_pub": 0.3816,
+      "fc_cb_calc": 0.917447,
+      "fc_cb_pub": 0.9172,
+      "dA_CB_minus_Hom_log10": 9.222,
+      "rel_diff_C": 0.017804,
+      "flagged": true,
+      "note": "WLS refit of Table V in log10 units reproduces printed (A,C) closely (A_pub=5.136, C_pub=-0.1708), showing Table VI reports log10(A) and log10(e)*C despite Eqs. (14)-(15) writing ln(R); moreover A shifts by +9.222 log10 units (CB vs Hom) and C_het (p*=0.05, Tm=0.624) is divided by C_hom (p*=0, Tm=0.619)."
+    },
+    {
+      "id": "AUD-03",
+      "source": "arXiv:2510.01420v1 (Sec. III.C p.9 & Table VI, PNGs 2510_p8.png, 2510_p9.png)",
+      "claim_checked": "Agreement between CNT-inferred potency factor and geometric contact-angle potency factor on the chemically uniform surface",
+      "computed": 0.3816,
+      "reference": 0.83,
+      "metric": "f_c(CNT-inferred) vs f_c(geometric)",
+      "ratio_geom_over_cnt": 2.1751,
+      "z_discrepancy": 2.674,
+      "flagged": true,
+      "note": "Even on the chemically uniform surface, geometric estimate 0.830+/-0.160 is 2.175x larger than CNT-inferred 0.3816+/-0.0502 (2.67 sigma)."
+    },
+    {
+      "id": "AUD-04",
+      "source": "arXiv:2510.01420v1 (Table II, PNG 2510_p3.png & Fig. 1b/9a)",
+      "claim_checked": "Liquiphilic patch area fraction in the 'checkerboard' substrate (n_B / (n_B + n_C))",
+      "computed": 0.25,
+      "reference": 0.5,
+      "metric": "phi_B = 2304 / (2304 + 6912)",
+      "flagged": true,
+      "note": "Table II gives n_B=2304, n_C=6912 => 25% liquiphilic (75% liquiphobic), matching the 4-in-16 dark-patch lattice in Fig. 1b/9a rather than a 50/50 checkerboard."
+    },
+    {
+      "id": "AUD-05",
+      "source": "arXiv:2510.01420v1 (Tables III, IV, V headers; PNGs 2510_p3.png, 2510_p6.png)",
+      "claim_checked": "Dimensional exponent of epsilon_AA in printed rate unit headers",
+      "computed": 0.5,
+      "reference": -0.5,
+      "metric": "exponent of eps_AA in [L^-d * tau^-1]",
+      "flagged": true,
+      "note": "Since tau = sigma*sqrt(m/eps), tau^-1 carries eps^(+1/2)*m^(-1/2)*sigma^(-1); Tables III-V print eps^(-1/2) (typographical sign flip; Fig. 1c axis labels correctly show tau^-1*sigma^-3 and tau^-1*sigma^-2)."
+    },
+    {
+      "id": "AUD-06",
+      "source": "arXiv:2611.15806v1 (Table II, PNG 2611_p9.png, Eq. 2)",
+      "claim_checked": "Exact reproduction of printed log10(J_het) from printed (rho_s, f+_het, Z_het, Delta G_het) via Eq. (2)",
+      "computed": 0.326,
+      "reference": 0.1,
+      "metric": "max |log10(J_calc) - log10(J_pub)| across mW rows (vs TIP4P/Ice max 0.02)",
+      "max_abs_tip4p_diff": 0.025,
+      "rows": [
+        {
+          "model": "TIP4P/Ice",
+          "delta": 4,
+          "log10J_calc": 23.309,
+          "log10J_pub": 23.3,
+          "diff": 0.009
+        },
+        {
+          "model": "TIP4P/Ice",
+          "delta": 5,
+          "log10J_calc": 23.307,
+          "log10J_pub": 23.3,
+          "diff": 0.007
+        },
+        {
+          "model": "TIP4P/Ice",
+          "delta": 6,
+          "log10J_calc": 22.725,
+          "log10J_pub": 22.7,
+          "diff": 0.025
+        },
+        {
+          "model": "mW",
+          "delta": 5,
+          "log10J_calc": 23.308,
+          "log10J_pub": 23.6,
+          "diff": -0.292
+        },
+        {
+          "model": "mW",
+          "delta": 7,
+          "log10J_calc": 23.329,
+          "log10J_pub": 23.6,
+          "diff": -0.271
+        },
+        {
+          "model": "mW",
+          "delta": 8,
+          "log10J_calc": 23.274,
+          "log10J_pub": 23.6,
+          "diff": -0.326
+        }
+      ],
+      "flagged": true,
+      "note": "All 3 TIP4P/Ice rows match Eq. (2) within <=0.02 dec; all 3 mW rows are systematically 0.27-0.33 dec (~2x, close to log10(2)=0.301) below printed 23.6, within or near the quoted +/-0.2 dec statistical uncertainty / rounding of Delta G_het (or a factor-of-2 prefactor convention difference)."
+    },
+    {
+      "id": "AUD-07",
+      "source": "arXiv:2611.15806v1 (Table II, PNG 2611_p9.png, Eqs. 3 & 5)",
+      "claim_checked": "Internal algebraic consistency of J-CNT barrier ratio dG_het/dG_hom = f(theta) and Young equation gamma_il*cos(theta) = gamma_sl - gamma_si (integer-rounded theta)",
+      "computed": 0.00258,
+      "reference": 0.005,
+      "metric": "max |dG_het/dG_hom - f(theta_pub)| (with theta rounded to 1 deg)",
+      "max_young_err_mN_m": 0.1776,
+      "flagged": false,
+      "note": "All 6 rows satisfy Eqs. (3) and (5) within integer-degree rounding of theta; importantly, theta is inverted from J-CNT rather than measured independently of the barrier fit."
+    },
+    {
+      "id": "AUD-08",
+      "source": "arXiv:2506.16978v1 (p. 5, Eq. 5)",
+      "claim_checked": "Dimensionless edge-pinned line tension gamma* ~ -0.4 at phi1=0, phi2=30 deg, theta=125 deg and gamma ~ -1.4e-9 N at R_c=50 nm, sigma=0.07 N/m",
+      "computed": -0.381694,
+      "reference": -0.4,
+      "metric": "gamma* at (0, 30 deg, 125 deg)",
+      "computed_gamma_N": -1.335928e-09,
+      "reference_gamma_N": -1.4e-09,
+      "rel_diff": 0.0458,
+      "flagged": false,
+      "note": "Exact Eq. (5) gives gamma* = -0.381694 (gamma = -1.336e-09 N), matching the paper's approximate '-0.4' / '-1.4e-9 N' within 4.58%."
+    },
+    {
+      "id": "AUD-09",
+      "source": "arXiv:1001.3336v1 (Fig. 4b & Fig. 5 caption, PNGs 1001_3336_p3.png, 1001_3336_p4.png)",
+      "claim_checked": "Sign consistency between Fig. 5 slab plot slope G/(2DLkBT) vs 2/D (and Fig. 4b triangle) and Fig. 5 caption 'tau/kBT = 0.26+/-0.001'",
+      "computed": -0.2588,
+      "reference": 0.26,
+      "metric": "visual slope estimate vs caption value (missing minus sign)",
+      "flagged": true,
+      "note": "Fig. 5 plots a downward slope from 0.434 (2/D=0) to ~0.346 (2/D=0.34), yielding tau/kBT = -0.26 matching Fig. 4b (triangle at 90 deg) and text ('The line tension is negative'); the Fig. 5 caption omits the minus sign."
+    },
+    {
+      "id": "AUD-10",
+      "source": "arXiv:1001.3336v1 (Eq. 6 & Fig. 4a, PNGs 1001_3336_p2.png, 1001_3336_p3.png)",
+      "claim_checked": "Consistency of printed Eq. (6) integrand (m_D - m_1) with linear contact-angle drop theta(H1/J=0.1)=82.3 deg from 90 deg",
+      "computed": 0.8723,
+      "reference": 0.0,
+      "metric": "implied surface magnetization m_0(H1=0) = (gamma_vl/J)*cos(82.3 deg)/(2*0.1)",
+      "flagged": true,
+      "note": "With bulk +1 and H_D=-H_1 (and gamma_vl/J = 3*0.434 = 1.302), d(gamma_wv-gamma_wl)/dH_1 = m_{1,+}(H_1) - m_{1,-}(H_1) = m_1(H_1) + m_D(-H_1), giving nonzero initial slope 2*m_0 (~1.74) and m_0 = 0.8722 matching Fig. 4a's linear theta(0.1)=82.3 deg (whereas literal m_D - m_1 vanishes at H_1=0 unless m_D denotes the opposite-phase wall magnetization with a sign typo)."
+    }
+  ],
+  "manual_reading_only": [
+    {
+      "id": "MAN-01",
+      "source": "arXiv:1611.06456 (Sosso et al., Chem. Rev. 116, 7078-7116, 2016; card source 1)",
+      "scope": "Review framing of open questions in heterogeneous ice nucleation, contact-angle ambiguity, and kaolinite amphoteric surfaces"
+    },
+    {
+      "id": "MAN-02",
+      "source": "arXiv:2510.01420v1 (Sulantay Vargas, Hussain & Haji-Akbari 2025; card source 2)",
+      "scope": "Qualitative contact-line pinning and vertical growth mechanism on checkerboard LJ substrates; authors explicitly note geometric-vs-CNT agreement on checkerboard could be coincidental"
+    },
+    {
+      "id": "MAN-03",
+      "source": "arXiv:1611.06266v1 (Sosso et al., J. Phys. Chem. Lett. 7, 2350-2355, 2016; DOI 10.1021/acs.jpclett.6b01013)",
+      "scope": "Hydroxylated kaolinite (001) FFS study; quantitative geometric reanalysis already accepted in #3769 and not repeated here"
+    },
+    {
+      "id": "MAN-04",
+      "source": "arXiv:1505.01126 (Haji-Akbari & Debenedetti, PNAS 2015)",
+      "scope": "Homogeneous ice nucleation baseline context cited in #3769"
+    },
+    {
+      "id": "MAN-05",
+      "source": "Valencia & Lipowsky, Langmuir 20, 1986-1996 (2004), DOI 10.1021/la0354741",
+      "scope": "Circular chemical-patch double-barrier precedent (Eq. 9, Secs. 2.2-2.4); extended to tau!=0 in Theorem 3"
+    },
+    {
+      "id": "MAN-06",
+      "source": "Caffarelli & Mellet, Contemp. Math. 446, 175-201 (2007), DOI 10.1090/conm/446/08631",
+      "scope": "Capillary drops on inhomogeneous surfaces / homogenization precedent noted in #3769 review"
+    },
+    {
+      "id": "MAN-07",
+      "source": "Winter, Virnau & Binder, Phys. Rev. Lett. 103, 225703 (2009), DOI 10.1103/PhysRevLett.103.225703 / arXiv:1001.3336",
+      "scope": "3D Ising uniform-wall benchmark (gamma_vl=0.434, tau/kBT=-0.26 at theta=90 deg); extended to strong localized active sites via Umbrella Sampling in Theorem 5"
+    },
+    {
+      "id": "MAN-08",
+      "source": "Binder, Block, Das, Virnau & Winter, arXiv:1103.2241 (2011)",
+      "scope": "Methodology review for interfacial free energies and line tensions in Ising lattice gases"
+    },
+    {
+      "id": "MAN-09",
+      "source": "Das, Egorov, Virnau, Winter & Binder, arXiv:1801.09881 (2018)",
+      "scope": "Curvature-dependent contact angle and line tension of wall-attached 3D Ising droplets"
+    },
+    {
+      "id": "MAN-10",
+      "source": "Hedges & Whitelam, arXiv:1205.0583 (2012)",
+      "scope": "3D Ising nucleation in cuboidal pores (geometric confinement vs flat chemically active sites studied here)"
+    },
+    {
+      "id": "MAN-11",
+      "source": "Winterbottom, Acta Metall. 15, 303-310 (1967), DOI 10.1016/0001-6160(67)90206-4",
+      "scope": "Equilibrium Wulff-Winterbottom crystal shape construction on foreign flat substrates"
+    },
+    {
+      "id": "MAN-12",
+      "source": "Espinosa, Vega & Sanz, J. Phys. Chem. C 120, 8068-8075 (2016), DOI 10.1021/acs.jpcc.5b11221",
+      "scope": "TIP4P/Ice interfacial free energies (basal 27.2(8), pI 31.6(8), pII 30.7(8), avg 29.8(8) mJ/m^2) used in Theorem 2 (from Crossref-verified paper metadata/published table values)"
+    },
+    {
+      "id": "MAN-13",
+      "source": "Espinosa, Navarro, Sanz, Valeriani & Vega, J. Chem. Phys. 145, 211922 (2016), DOI 10.1063/1.4965427",
+      "scope": "Homogeneous ice nucleation baseline cited by arXiv:2611.15806"
+    },
+    {
+      "id": "MAN-14",
+      "source": "Cabriolu & Li, Phys. Rev. E 91, 052402 (2015), DOI 10.1103/PhysRevE.91.052402",
+      "scope": "mW ice nucleation on carbon surfaces supporting CNT under matched conditions"
+    },
+    {
+      "id": "MAN-15",
+      "source": "arXiv:2611.15806v1 (Camarillo et al., 11 Nov 2026)",
+      "scope": "TIP4P/Ice lattice-mismatch study: finite-size PBC dislocation melt-back at delta=4% and J-CNT contact-angle inversion discussion"
+    },
+    {
+      "id": "MAN-16",
+      "source": "arXiv:2506.16978v1 (Wu, Bazant, Myerson & Braatz, 20 Jun 2025)",
+      "scope": "Edge-pinned geometric line tension in asymmetric nanopores"
+    },
+    {
+      "id": "MAN-17",
+      "source": "Physics Commons accepted submission #3769 (Yu & Qian, Dec 2026)",
+      "scope": "Earlier PC-2222 partial result: tau=0 disk criterion b^2<=59/75, dense-cell bound, kaolinite geometric proxy & asphericity reanalysis"
+    }
+  ]
+}
