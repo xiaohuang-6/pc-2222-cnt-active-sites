@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adversarial tamper test suite (35 tests) for PC-2222.
+"""Adversarial tamper test suite (38 tests) for PC-2222.
 Verifies that tampering with ANY theorem formula, constant, cross-check tolerance,
 audit datum, Ising physics invariant, optimize flag, or manifest SHA-256 is rejected.
 """
@@ -82,23 +82,28 @@ def run_tests():
         mut(dc)
         passed.append(must_reject(nm, lambda d=dc: chk_t1_rstar(d)))
 
-    # 9-13: Theorem 2 Wulff-Winterbottom tamper checks
+    # 9-13: Theorem 2 Wulff-Winterbottom (12-sided TIP4P/Ice + 6-sided limits) tamper checks
     def chk_t2(d):
         assert abs(d["crosscheck_inputs"]["max_basal_diff"] - 1.0 / (6.0 * math.sqrt(3.0))) < 1e-13
-        assert abs(d["crosscheck_inputs"]["max_pI_diff"] - 0.0561537493697) < 1e-10
-        assert abs(d["crosscheck_inputs"]["max_pII_diff"] - 1.0 / 54.0) < 1e-13
-        assert d["espinosa2016_tip4p_ice"]["pII_absent_on_equilibrium_wulff_prism"] is True
-        assert abs(d["crosscheck_inputs"]["wulff_to_iso_ratio"] - 1.697564507) < 1e-7
-        assert d["crosscheck_inputs"]["eta_switch_15"] > 1.0
+        assert abs(d["crosscheck_inputs"]["max_pI_12_diff"] - 0.0381465558961) < 1e-10
+        assert abs(d["crosscheck_inputs"]["max_pII_12_diff"] - 0.0475084032397) < 1e-10
+        assert abs(d["crosscheck_inputs"]["max_pI_hex6_diff"] - 0.0561537493697) < 1e-10
+        assert abs(d["crosscheck_inputs"]["max_pII_hex6_diff"] - 1.0 / 54.0) < 1e-13
+        assert d["espinosa2016_tip4p_ice"]["pII_present_on_equilibrium_wulff_prism"] is True
+        assert d["espinosa2016_tip4p_ice"]["side_face_count"] == 12
+        assert abs(d["crosscheck_inputs"]["wulff_to_iso_ratio"] - 1.526676728) < 1e-7
+        assert d["crosscheck_inputs"]["eta_switch_15_vs_pII"] > 1.05
+        sw = {r["Delta_gamma_mJ_m2"]: r["winner_nonselective"] for r in d["orientation_switching_nonselective"]}
+        assert sw[5] == "pII" and sw[10] == "pII" and sw[15] == "pII" and sw[20] == "pI" and sw[25] == "basal"
         return True
 
     assert chk_t2(t2)
     for nm, mut in [
         ("09_t2_corrupt_max_basal", lambda d: d["crosscheck_inputs"].__setitem__("max_basal_diff", 0.12)),
-        ("10_t2_corrupt_max_pI", lambda d: d["crosscheck_inputs"].__setitem__("max_pI_diff", 0.096)),
-        ("11_t2_corrupt_max_pII", lambda d: d["crosscheck_inputs"].__setitem__("max_pII_diff", 1.0 / 27.0)),
-        ("12_t2_flip_pII_truncation", lambda d: d["espinosa2016_tip4p_ice"].__setitem__("pII_absent_on_equilibrium_wulff_prism", False)),
-        ("13_t2_corrupt_wulff_ratio", lambda d: d["crosscheck_inputs"].__setitem__("wulff_to_iso_ratio", 1.0)),
+        ("10_t2_corrupt_max_pI_12", lambda d: d["crosscheck_inputs"].__setitem__("max_pI_12_diff", 0.056)),
+        ("11_t2_corrupt_max_pII_12", lambda d: d["crosscheck_inputs"].__setitem__("max_pII_12_diff", 1.0 / 54.0)),
+        ("12_t2_flip_pII_truncation", lambda d: d["espinosa2016_tip4p_ice"].__setitem__("pII_present_on_equilibrium_wulff_prism", False)),
+        ("13_t2_corrupt_wulff_ratio", lambda d: d["crosscheck_inputs"].__setitem__("wulff_to_iso_ratio", 1.698)),
     ]:
         dc = copy.deepcopy(t2)
         mut(dc)
@@ -181,7 +186,7 @@ def run_tests():
     c2 = copy.deepcopy(cpp); c2["T4"]["g_att_u2"] += 1e-5
     passed.append(must_reject("29_cpp_t4_quad_drift", lambda: chk_cpp(c2)))
 
-    # 30-34: Theorem 5 (3D Ising MC) real physics & convergence tamper checks
+    # 30-37: Theorem 5 (3D Ising MC) real physics, baseline decompositions, & convergence tamper checks
     def chk_t5(d):
         assert d["selftest"]["pass"] is True and d["selftest"]["op_mismatch_count"] == 0
         assert 0.94 < d["ti_uniform_L32"]["m_coex"] < 0.95
@@ -189,6 +194,9 @@ def run_tests():
         assert max(abs(r["diff_L32_minus_WVB_deg"]) for r in d["ti_uniform_vs_WVB2009"]) < 0.15
         assert abs(d["hom28_vs_exact_CNT"]["rel_err_sub1_vs_CNT_pct"]) < 1.5
         assert d["active_site_summary"]["max_breakdown_factor_below_CB"] > 2.4
+        assert d["active_site_summary"]["max_excess_factor_CB_wall_vs_u00"] > 2.0
+        assert 1.15 < d["baseline_decompositions"]["uniform_wall_offsets_abs"]["neutral_wall_offset_factor_fCNT_over_Ru00"] < 1.25
+        assert -7.0 < d["baseline_decompositions"]["arr24_28_vs_baselines"]["interp_Rf_cos_excess_pct"] < -3.0
         assert d["ti_patterned_checks"]["arr24_exact_TI"]["ratio_exact_TI_cos_over_CB_cos"] > 2.0
         cb1_dG = d["barriers_h028_compact"]["cb1_28"]["dG_star_abs"]
         cb4_dG = d["barriers_h028_compact"]["cb4_28"]["dG_star_abs"]
@@ -202,12 +210,26 @@ def run_tests():
         ("32_t5_hom_cnt_drift", lambda d: d["hom28_vs_exact_CNT"].__setitem__("rel_err_sub1_vs_CNT_pct", 12.0)),
         ("33_t5_hide_cb4_drop", lambda d: d["barriers_h028_compact"]["cb4_28"].__setitem__("dG_star_abs", 20.5)),
         ("34_t5_corrupt_arr24_ti_ratio", lambda d: d["ti_patterned_checks"]["arr24_exact_TI"].__setitem__("ratio_exact_TI_cos_over_CB_cos", 1.0)),
+        ("35_t5_hide_neutral_wall_offset", lambda d: d["baseline_decompositions"]["uniform_wall_offsets_abs"].__setitem__("neutral_wall_offset_factor_fCNT_over_Ru00", 1.0)),
+        ("36_t5_corrupt_arr24_excess_pct", lambda d: d["baseline_decompositions"]["arr24_28_vs_baselines"].__setitem__("interp_Rf_cos_excess_pct", -21.2)),
     ]:
         tc = copy.deepcopy(t5)
         mut(tc)
         passed.append(must_reject(nm, lambda d=tc: chk_t5(d)))
 
-    # 35: Manifest SHA-256 tamper detection (in isolated tempdir!)
+    # 37: Proof prose-sync check for T4 g_att(40 deg, u=2) and T2 12-face Wulff ratio
+    def chk_prose(txt):
+        g_str = f"{t4['crosscheck_inputs']['g_att_40deg_u2']:.6f}"
+        w_str = f"{t2['crosscheck_inputs']['wulff_to_iso_ratio']:.6f}"
+        assert g_str in txt and "0.594452" not in txt
+        assert w_str in txt and "1.697565" not in txt
+        return True
+
+    proof_txt = open("proof.md", encoding="utf-8").read()
+    assert chk_prose(proof_txt)
+    passed.append(must_reject("37_prose_stale_t4_g_att", lambda: chk_prose(proof_txt.replace("0.857945", "0.594452"))))
+
+    # 38: Manifest SHA-256 tamper detection (in isolated tempdir!)
     if os.path.exists("manifest.json"):
         with tempfile.TemporaryDirectory() as td:
             shutil.copy("manifest.json", os.path.join(td, "manifest.json"))
@@ -221,9 +243,9 @@ def run_tests():
                 fp.write(b" ")
             pm = subprocess.run([sys.executable, "-B", os.path.abspath("scripts/build_manifest.py"), "verify"], cwd=td, capture_output=True)
             assert pm.returncode != 0, "Manifest verifier failed to catch 1-byte tamper!"
-        passed.append("35_manifest_sha256_1byte_tamper")
+        passed.append("38_manifest_sha256_1byte_tamper")
     else:
-        passed.append("35_manifest_not_yet_built")
+        passed.append("38_manifest_not_yet_built")
 
     print(f"TAMPER SUITE PASS: {len(passed)}/{len(passed)} rejected")
     for nm in passed:

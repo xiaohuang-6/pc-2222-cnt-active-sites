@@ -40,7 +40,32 @@ def load_ti_parts(run_dir, prefix):
 def get_F1(run_dir, pref):
     j = json.load(open(os.path.join(run_dir, f"{pref}_w0.json")))
     norm = j["L"] * j["L"] * j["D"] if j["op_mode"] == 0 else (j["L"] * j["L"] if j["op_mode"] == 1 else 1.0)
-    return -math.log(j["hist_all"][1] / (j["n_all_samples"] * norm))
+    cnt = j["hist_all"][1]
+    return -math.log(cnt / (j["n_all_samples"] * norm))
+
+
+def get_F1_poisson_se(run_dir, pref):
+    j = json.load(open(os.path.join(run_dir, f"{pref}_w0.json")))
+    return 1.0 / math.sqrt(j["hist_all"][1])
+
+
+def f_lt_exact(ci, tau_tilde):
+    """Exact Theorem 1 line-tension barrier ratio f_LT(c*; c_inf) at given tau_tilde."""
+    c = ci
+    for _ in range(80):
+        s = math.sqrt(1.0 - c * c)
+        g = s * (ci - c) - tau_tilde
+        dg = (-c * (ci - c) - (1.0 - c * c)) / s
+        step = g / dg
+        c -= step
+        if abs(step) < 1e-15:
+            break
+    return f_cnt(c) + 0.75 * (1.0 - c * c) * (ci - c)
+
+
+def ratio_se(x, sx, y, sy):
+    r = x / y
+    return r, abs(r) * math.hypot(sx / x, sy / y)
 
 
 def get_Fbasin_sp(b):
@@ -166,8 +191,22 @@ def main():
     n_cnt_hom = (4.0 * math.pi / 3.0) * (R_cnt_hom ** 3) * (1.0 + m_coex) / 2.0
 
     dG_hom_abs = barriers_compact["hom28"]["dG_star_abs"]
+    sG_hom_abs = barriers_compact["hom28"]["dG_star_abs_se"]
     dG_hom_sub1 = barriers_compact["hom28"]["dG_minus_F1"]
+    sF1_hom = get_F1_poisson_se(h028, "hom28")
+    sG_hom_sub1 = math.hypot(sG_hom_abs, sF1_hom)
     dG_u00 = barriers_compact["u00_28"]["dG_star_abs"]
+    sG_u00 = barriers_compact["u00_28"]["dG_star_abs_se"]
+    dG_u02 = barriers_compact["u02_28"]["dG_star_abs"]
+    sG_u02 = barriers_compact["u02_28"]["dG_star_abs_se"]
+    dG_arr = barriers_compact["arr24_28"]["dG_star_abs"]
+    sG_arr = barriers_compact["arr24_28"]["dG_star_abs_se"]
+    dG_u00_s = barriers_compact["u00_28"]["dG_minus_F1"]
+    dG_u02_s = barriers_compact["u02_28"]["dG_minus_F1"]
+    dG_arr_s = barriers_compact["arr24_28"]["dG_minus_F1"]
+    sG_u00_s = math.hypot(sG_u00, get_F1_poisson_se(h028, "u00_28"))
+    sG_u02_s = math.hypot(sG_u02, get_F1_poisson_se(h028, "u02_28"))
+    sG_arr_s = math.hypot(sG_arr, get_F1_poisson_se(h028, "arr24_28"))
 
     # Build direct active-site breakdown summary table
     ti_map = {round(r["H1_over_J"], 2): r for r in ti32["rows"]}
@@ -201,6 +240,109 @@ def main():
                 row["finite_size_flag"] = "periodic_image_bridging_above_n160"
         summary_rows.append(row)
 
+    # Uniform-wall and Theorem-1 LT-corrected baseline decompositions (addressing uniform-wall offset cleanly)
+    c_u00 = 0.0
+    c_u02 = ti_map[0.2]["cos_theta"]
+    th_u02 = ti_map[0.2]["theta_deg"]
+    f_u00 = 0.5
+    f_u02 = f_cnt(c_u02)
+    R_u00_abs, sR_u00_abs = ratio_se(dG_u00, sG_u00, dG_hom_abs, sG_hom_abs)
+    R_u02_abs, sR_u02_abs = ratio_se(dG_u02, sG_u02, dG_hom_abs, sG_hom_abs)
+    R_arr_abs, sR_arr_abs = ratio_se(dG_arr, sG_arr, dG_hom_abs, sG_hom_abs)
+    nw_off_abs, nw_off_abs_se = ratio_se(f_u00, 0.0, R_u00_abs, sR_u00_abs)
+    u02_off_abs, u02_off_abs_se = ratio_se(f_u02, 0.0, R_u02_abs, sR_u02_abs)
+    R_u00_sub1, sR_u00_sub1 = ratio_se(dG_u00_s, sG_u00_s, dG_hom_sub1, sG_hom_sub1)
+    nw_off_sub1, nw_off_sub1_se = ratio_se(f_u00, 0.0, R_u00_sub1, sR_u00_sub1)
+
+    # Linear interpolation of dG_abs / f_CNT (cancels dG_hom covariance completely!)
+    q_u00, sq_u00 = dG_u00 / f_u00, sG_u00 / f_u00
+    q_u02, sq_u02 = dG_u02 / f_u02, sG_u02 / f_u02
+    w_arr_cos = (cos_arr - c_u00) / (c_u02 - c_u00)
+    w_arr_th = (90.0 - theta_arr) / (90.0 - th_u02)
+    dG_arr_base_cos = f_arr_exact * ((1.0 - w_arr_cos) * q_u00 + w_arr_cos * q_u02)
+    sG_arr_base_cos = f_arr_exact * math.hypot((1.0 - w_arr_cos) * sq_u00, w_arr_cos * sq_u02)
+    dG_arr_diff_cos = dG_arr - dG_arr_base_cos
+    sG_arr_diff_cos = math.hypot(sG_arr, sG_arr_base_cos)
+    dG_arr_base_th = f_arr_exact * ((1.0 - w_arr_th) * q_u00 + w_arr_th * q_u02)
+    sG_arr_base_th = f_arr_exact * math.hypot((1.0 - w_arr_th) * sq_u00, w_arr_th * sq_u02)
+    dG_arr_base_lin = (1.0 - w_arr_cos) * dG_u00 + w_arr_cos * dG_u02
+    sG_arr_base_lin = math.hypot((1.0 - w_arr_cos) * sG_u00, w_arr_cos * sG_u02)
+
+    # Theorem-1 LT-corrected CNT baselines (both F1-subtracted and absolute-barrier calibrations)
+    tau_u00_sub1 = (dG_u00_s / dG_hom_sub1 - f_u00) / 1.5 * GAMMA_VL_HP * R_cnt_hom
+    tau_u02_sub1 = (dG_u02_s / dG_hom_sub1 - f_u02) / (1.5 * math.sqrt(1.0 - c_u02 ** 2)) * GAMMA_VL_HP * R_cnt_hom
+    tau_avg_sub1 = 0.5 * (tau_u00_sub1 + tau_u02_sub1)
+    f_lt_arr_sub1 = f_lt_exact(cos_arr, tau_avg_sub1 / (GAMMA_VL_HP * R_cnt_hom))
+    dG_lt_arr_sub1 = f_lt_arr_sub1 * dG_hom_sub1
+
+    tau_u00_abs = (R_u00_abs - f_u00) / 1.5 * GAMMA_VL_HP * R_cnt_hom
+    tau_u02_abs = (R_u02_abs - f_u02) / (1.5 * math.sqrt(1.0 - c_u02 ** 2)) * GAMMA_VL_HP * R_cnt_hom
+    tau_avg_abs = 0.5 * (tau_u00_abs + tau_u02_abs)
+    f_lt_arr_abs = f_lt_exact(cos_arr, tau_avg_abs / (GAMMA_VL_HP * R_cnt_hom))
+    dG_lt_arr_abs = f_lt_arr_abs * dG_hom_abs
+    f_lt_arr_abs_u00 = f_lt_exact(cos_arr, tau_u00_abs / (GAMMA_VL_HP * R_cnt_hom))
+    dG_lt_arr_abs_u00 = f_lt_arr_abs_u00 * dG_hom_abs
+
+    baseline_decompositions = {
+        "uniform_wall_offsets_abs": {
+            "u00_28_R_abs": round(R_u00_abs, 5),
+            "u00_28_R_abs_se": round(sR_u00_abs, 5),
+            "u00_28_R_over_f_CNT": round(R_u00_abs / f_u00, 5),
+            "u00_28_R_over_f_CNT_se": round(sR_u00_abs / f_u00, 5),
+            "u00_28_pct_below_CNT": round((R_u00_abs / f_u00 - 1.0) * 100.0, 2),
+            "neutral_wall_offset_factor_fCNT_over_Ru00": round(nw_off_abs, 4),
+            "neutral_wall_offset_factor_se": round(nw_off_abs_se, 4),
+            "u02_28_R_abs": round(R_u02_abs, 5),
+            "u02_28_R_abs_se": round(sR_u02_abs, 5),
+            "u02_28_R_over_f_CNT": round(R_u02_abs / f_u02, 5),
+            "u02_28_R_over_f_CNT_se": round(sR_u02_abs / f_u02, 5),
+            "u02_28_pct_below_CNT": round((R_u02_abs / f_u02 - 1.0) * 100.0, 2),
+            "u02_28_offset_factor_fCNT_over_Ru02": round(u02_off_abs, 4),
+            "u02_28_offset_factor_se": round(u02_off_abs_se, 4),
+            "neutral_wall_offset_sub1_fCNT_over_Ru00": round(nw_off_sub1, 4),
+            "neutral_wall_offset_sub1_se": round(nw_off_sub1_se, 4),
+        },
+        "arr24_28_vs_baselines": {
+            "raw_R_abs": round(R_arr_abs, 5),
+            "raw_R_abs_se": round(sR_arr_abs, 5),
+            "raw_pct_below_Young_CNT": round((R_arr_abs / f_arr_exact - 1.0) * 100.0, 2),
+            "raw_pct_below_Young_CNT_se": round(sR_arr_abs / f_arr_exact * 100.0, 2),
+            "interp_weight_cos_theta": round(w_arr_cos, 4),
+            "interp_weight_theta": round(w_arr_th, 4),
+            "interp_Rf_cos_dG_base": round(dG_arr_base_cos, 3),
+            "interp_Rf_cos_dG_base_se": round(sG_arr_base_cos, 3),
+            "interp_Rf_cos_excess_dG": round(dG_arr_diff_cos, 3),
+            "interp_Rf_cos_excess_dG_se": round(sG_arr_diff_cos, 3),
+            "interp_Rf_cos_excess_pct": round((dG_arr / dG_arr_base_cos - 1.0) * 100.0, 2),
+            "interp_Rf_cos_excess_pct_se": round(sG_arr_diff_cos / dG_arr_base_cos * 100.0, 2),
+            "interp_Rf_cos_z_score": round(dG_arr_diff_cos / sG_arr_diff_cos, 2),
+            "interp_Rf_theta_dG_base": round(dG_arr_base_th, 3),
+            "interp_Rf_theta_excess_pct": round((dG_arr / dG_arr_base_th - 1.0) * 100.0, 2),
+            "interp_dG_cos_dG_base": round(dG_arr_base_lin, 3),
+            "interp_dG_cos_excess_dG": round(dG_arr - dG_arr_base_lin, 3),
+            "interp_dG_cos_excess_pct": round((dG_arr / dG_arr_base_lin - 1.0) * 100.0, 2),
+            "lt_sub1_tau_avg_over_kBT": round(tau_avg_sub1, 4),
+            "lt_sub1_f_LT": round(f_lt_arr_sub1, 5),
+            "lt_sub1_R_obs": round(dG_arr_s / dG_hom_sub1, 5),
+            "lt_sub1_excess_dG": round(dG_arr_s - dG_lt_arr_sub1, 3),
+            "lt_sub1_excess_pct": round((dG_arr_s / dG_lt_arr_sub1 - 1.0) * 100.0, 2),
+            "lt_abs_tau_avg_over_kBT": round(tau_avg_abs, 4),
+            "lt_abs_f_LT": round(f_lt_arr_abs, 5),
+            "lt_abs_excess_dG": round(dG_arr - dG_lt_arr_abs, 3),
+            "lt_abs_excess_pct": round((R_arr_abs / f_lt_arr_abs - 1.0) * 100.0, 2),
+            "lt_abs_u00_tau_over_kBT": round(tau_u00_abs, 4),
+            "lt_abs_u00_f_LT": round(f_lt_arr_abs_u00, 5),
+            "lt_abs_u00_excess_dG": round(dG_arr - dG_lt_arr_abs_u00, 3),
+            "lt_abs_u00_excess_pct": round((R_arr_abs / f_lt_arr_abs_u00 - 1.0) * 100.0, 2),
+        },
+        "F1_poisson_se_note": {
+            "hom28": round(get_F1_poisson_se(h028, "hom28"), 5),
+            "u00_28": round(get_F1_poisson_se(h028, "u00_28"), 5),
+            "u02_28": round(get_F1_poisson_se(h028, "u02_28"), 5),
+            "arr24_28": round(get_F1_poisson_se(h028, "arr24_28"), 5),
+        },
+    }
+
     sp_summary = []
     for pref in ["sp1h2_28", "sp2h2_28", "sp2h4_28", "sp3h1_28", "sp3h2_28"]:
         c = barriers_compact[pref]
@@ -208,19 +350,29 @@ def main():
         phi = (m["patch_w"] ** 2) / 576.0
         f_cb_wall = f_cnt(phi)  # capped cos(theta_s) = 1.0
         dG_b = c["dG_basin"]
+        sG_b = c["dG_star_abs_se"]
+        dG_a = c["dG_star_abs"]
         dG_w24 = dG_b + math.log(576.0)
         sh = c["shape_at_nstar"]
         phi_fp = (m["patch_w"] ** 2) / sh["base_area"] if sh and sh["base_area"] > 0 else 0.0
         f_cb_fp = f_cnt(min(1.0, phi_fp))
         f_y_exact = f_cnt(cos_arr / 4.0) if pref == "sp2h2_28" else None
-        sp_summary.append({
+        # Separate neutral-wall offset (dG_hom cancels identically!)
+        ex_wall, ex_wall_se = ratio_se((f_cb_wall / f_u00) * dG_u00, (f_cb_wall / f_u00) * sG_u00, dG_b, sG_b)
+        ex_fp, ex_fp_se = ratio_se((f_cb_fp / f_u00) * dG_u00, (f_cb_fp / f_u00) * sG_u00, dG_b, sG_b)
+        ex_full, ex_full_se = ratio_se((f_cb_wall / f_u00) * dG_u00, (f_cb_wall / f_u00) * sG_u00, dG_w24, sG_b)
+        u00_over_b, u00_over_b_se = ratio_se(dG_u00, sG_u00, dG_b, sG_b)
+        u00_over_a = dG_u00 / dG_a
+        sp_entry = {
             "case": pref,
             "patch_w": m["patch_w"], "H_site_over_J": m["h_site"],
             "phi_wall": round(phi, 6),
             "n_pre": c["n_pre"], "n_star": c["n_star"],
-            "dG_basin": round(dG_b, 4), "dG_basin_se": c["dG_star_abs_se"],
+            "dG_basin": round(dG_b, 4), "dG_basin_se": sG_b,
+            "dG_abs_nobasin": round(dG_a, 4), "F_basin": c["F_basin"],
             "dG_wall24_with_ln576": round(dG_w24, 4),
             "delta_vs_u00_wall24": round(dG_w24 - dG_u00, 4),
+            "delta_vs_u00_wall24_se": round(math.hypot(sG_b, sG_u00), 4),
             "R_site_over_hom": round(dG_b / dG_hom_abs, 4),
             "R_wall24_over_hom": round(dG_w24 / dG_hom_abs, 4),
             "f_CB_wall": round(f_cb_wall, 4),
@@ -229,11 +381,36 @@ def main():
             "breakdown_factor_CB_wall_per_site": round(f_cb_wall / (dG_b / dG_hom_abs), 4),
             "breakdown_factor_CB_wall_full_L24": round(f_cb_wall / (dG_w24 / dG_hom_abs), 4),
             "breakdown_factor_CB_fp_per_site": round(f_cb_fp / (dG_b / dG_hom_abs), 4),
+            "neutral_wall_offset_abs": round(nw_off_abs, 4),
+            "excess_factor_CB_wall_vs_u00": round(ex_wall, 4),
+            "excess_factor_CB_wall_vs_u00_se": round(ex_wall_se, 4),
+            "excess_factor_CB_fp_vs_u00": round(ex_fp, 4),
+            "excess_factor_CB_fp_vs_u00_se": round(ex_fp_se, 4),
+            "excess_factor_CB_wall_full_L24_vs_u00": round(ex_full, 4),
+            "excess_factor_CB_wall_full_L24_vs_u00_se": round(ex_full_se, 4),
+            "ratio_u00_over_dG_basin": round(u00_over_b, 4),
+            "ratio_u00_over_dG_basin_se": round(u00_over_b_se, 4),
+            "ratio_u00_over_dG_abs_nobasin": round(u00_over_a, 4),
             "site_frac_observed": round(sh["site_frac"], 4) if sh else None,
             "site_frac_expected_if_pinned": round(phi_fp, 4),
+            "site_frac_ratio_obs_over_pinned": round(sh["site_frac"] / phi_fp, 4) if (sh and phi_fp > 0) else None,
             "height_max": round(sh["height_max"], 3) if sh else None,
             "base_area": round(sh["base_area"], 2) if sh else None,
-        })
+        }
+        if pref == "sp2h2_28":
+            c_sp2 = cos_arr / 4.0
+            w_sp2 = (c_sp2 - c_u00) / (c_u02 - c_u00)
+            dG_sp2_base = f_y_exact * ((1.0 - w_sp2) * q_u00 + w_sp2 * q_u02)
+            sG_sp2_base = f_y_exact * math.hypot((1.0 - w_sp2) * sq_u00, w_sp2 * sq_u02)
+            ex_ti, ex_ti_se = ratio_se(dG_sp2_base, sG_sp2_base, dG_b, sG_b)
+            dG_sp2_lt = f_lt_exact(c_sp2, tau_avg_abs / (GAMMA_VL_HP * R_cnt_hom)) * dG_hom_abs
+            sp_entry["uniform_wall_interp_dG_TI"] = round(dG_sp2_base, 3)
+            sp_entry["uniform_wall_interp_dG_TI_se"] = round(sG_sp2_base, 3)
+            sp_entry["excess_factor_vs_uniform_interp_TI"] = round(ex_ti, 4)
+            sp_entry["excess_factor_vs_uniform_interp_TI_se"] = round(ex_ti_se, 4)
+            sp_entry["lt_abs_dG_TI"] = round(dG_sp2_lt, 3)
+            sp_entry["excess_factor_vs_lt_abs_TI"] = round(dG_sp2_lt / dG_b, 4)
+        sp_summary.append(sp_entry)
 
     # Also summarize H/J = 0.38 checkerboard comparison (completed jobs 64139652 & 64139654)
     h38_cb = {}
@@ -282,10 +459,14 @@ def main():
         },
         "barriers_h028_compact": barriers_compact,
         "summary_uniform_and_periodic": summary_rows,
+        "baseline_decompositions": baseline_decompositions,
         "active_site_summary": {
             "rows": sp_summary,
             "max_breakdown_factor_below_CB": max(r["breakdown_factor_CB_wall_per_site"] for r in sp_summary),
             "max_breakdown_factor_full_L24": max(r["breakdown_factor_CB_wall_full_L24"] for r in sp_summary),
+            "max_excess_factor_CB_wall_vs_u00": max(r["excess_factor_CB_wall_vs_u00"] for r in sp_summary),
+            "max_excess_factor_CB_fp_vs_u00": max(r["excess_factor_CB_fp_vs_u00"] for r in sp_summary),
+            "max_excess_factor_full_L24_vs_u00": max(r["excess_factor_CB_wall_full_L24_vs_u00"] for r in sp_summary),
         },
         "h038_checkerboard_comparison": h38_cb,
     }

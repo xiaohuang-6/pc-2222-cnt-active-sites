@@ -9,8 +9,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "a924377b88e0b2ade07f95afe21aa75e41dda22dcd8931619b757948c24fd97a",
-      "bytes": 3359
+      "sha256": "99d248f10f2f6540a9234dfafe4225fa6be67f22ba8712bca8b2c1ddcba85a2d",
+      "bytes": 3449
     },
     {
       "path": "data/audit_report.json",
@@ -19,18 +19,18 @@
     },
     {
       "path": "data/crosscheck_cpp.json",
-      "sha256": "bb6c549ae8c4fa5d110fad4f24aa1c1d30ec5427ede6ec80e63344eb7af8c5de",
-      "bytes": 634
+      "sha256": "2fc484124de1dd11387938149a7f4cf8ea37a073f3cbce50fad5f33050ecdd3a",
+      "bytes": 752
     },
     {
       "path": "data/results_t1.json",
-      "sha256": "b43e946404deb3276aba22fa02416ff8f3cce23db5723db995f4b58f3a579f07",
+      "sha256": "0aec470663d958e22731cf882d588c52d66cab9825edafc26966f823a4d96e32",
       "bytes": 9745
     },
     {
       "path": "data/results_t2.json",
-      "sha256": "d59a7b60c9fad17dc7ffeb88c4f65fe3b7e36dcbfb5dd1aa9dcd16716ae2ac47",
-      "bytes": 8281
+      "sha256": "ed2fb4bf37eca90739d07d8cae758a26736e5bae850e5db234d55cf69c483c49",
+      "bytes": 12343
     },
     {
       "path": "data/results_t3.json",
@@ -44,18 +44,18 @@
     },
     {
       "path": "data/results_t5.json",
-      "sha256": "0a6f88059244bac145a6370196076087225a0cb13f6eb01be41683a289b0eb10",
-      "bytes": 33199
+      "sha256": "82574ee955d84ea1762ed655ad7ef8b0a7e39192964c158cec156e75f257c1dd",
+      "bytes": 38946
     },
     {
       "path": "log.md",
-      "sha256": "77a22e036ae90e43e52c5a586543d4ad1854760649eefc1b1440634ffc2875de",
-      "bytes": 5025
+      "sha256": "5cfcdfab841f1e55a5c93bb91baeef54c97e87668d7ef19c33d42d5048ede482",
+      "bytes": 7218
     },
     {
       "path": "proof.md",
-      "sha256": "5900bf3a0c2f863d47216efdc30b412a0a7f6f64596c0b3eaac7c46eaf54a4c8",
-      "bytes": 26097
+      "sha256": "27723b7ed216a5202ca986b26be8110cbf23ae6b2231b28d21fa470c5df7681f",
+      "bytes": 31897
     },
     {
       "path": "scripts/analyze_ising.py",
@@ -74,8 +74,8 @@
     },
     {
       "path": "scripts/build_results_t5.py",
-      "sha256": "b6ab815027241467c332312aea6bbf358fdda9b230ec3950e2db6dd856a2e342",
-      "bytes": 14343
+      "sha256": "fa4234853a066a3c182601a2a914d794d8e1ea4e858f3e6807f22cd49fcd2894",
+      "bytes": 25037
     },
     {
       "path": "scripts/md_check.py",
@@ -84,13 +84,13 @@
     },
     {
       "path": "scripts/prove_theorem_1.py",
-      "sha256": "972d33a767dc19972edf14cf5fe9a21f0c8e41578993ec00e681301acb37c750",
+      "sha256": "741674fbc9dd075bb17037b7e64e32057b9ee49cf97fe083f04a2653c73717ce",
       "bytes": 15680
     },
     {
       "path": "scripts/prove_theorem_2.py",
-      "sha256": "3a279cd70fd655b41cfb3e74fa36d4aef234bbf9e3aa904304e0efe295479e1c",
-      "bytes": 17963
+      "sha256": "a0103e12c39a3b2ff26fb478d3ef7ae7b8446d4154cfe16c939bfa133fe7dc46",
+      "bytes": 23316
     },
     {
       "path": "scripts/prove_theorem_3.py",
@@ -104,13 +104,13 @@
     },
     {
       "path": "scripts/tamper_tests.py",
-      "sha256": "20af8e47dc9665d049b0d8e375c06ab71387e8270c2832b0f4ba2a6496a65bdf",
-      "bytes": 11893
+      "sha256": "f2980b702656f58c4836ea35b76eec5144f660d8f6f860c5131ca42eb2aeb59a",
+      "bytes": 13700
     },
     {
       "path": "src/crosscheck.cpp",
-      "sha256": "100e8c006644a90f068af40f83a86e22b55d9ea3093834a23fcd142d59441c5f",
-      "bytes": 5500
+      "sha256": "ae9df7e8162611a4fba33879deeaefae0c1d115b9bb5f1ac322187e12e687be1",
+      "bytes": 6866
     },
     {
       "path": "src/ising_cnt.cpp",
@@ -119,13 +119,13 @@
     },
     {
       "path": "trace/events.jsonl",
-      "sha256": "cb2265afd3dce1b7ca39c43277f6334506e3d12d6937bee58ec1c643a668d0ee",
-      "bytes": 2346
+      "sha256": "c232a48f464a9f7a3cb393ec4f4e186af7c63153140878c9a2fa2dba8c29bedb",
+      "bytes": 2978
     },
     {
       "path": "verify.sh",
-      "sha256": "7c31ceb9c42f1b7c24f6676a14a64cf37998260bfb2c8fdceb46dd23f3e8d1be",
-      "bytes": 3084
+      "sha256": "b479286a1d4a9c006543e8712fbcbe87f3477aa13eb7560ce9bff10b40b5f5a4",
+      "bytes": 3215
     }
   ]
 }

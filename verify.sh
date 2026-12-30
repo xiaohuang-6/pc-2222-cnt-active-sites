@@ -47,7 +47,7 @@ st = json.load(open("data/results_t5.json"))["selftest"]
 assert st["pass"] is True and st["op_mismatch_count"] == 0, "T5 selftest failed"
 mapping = {
     "T1": ("results_t1.json", [("f_LT_wvb5","f_LT_exact_float"),("f_fold_90","f_fold_90_float"),("gstar_2506_125","gstar_2506_125_float")]),
-    "T2": ("results_t2.json", [("max_basal","max_basal_diff"),("max_pI","max_pI_diff"),("max_pII","max_pII_diff"),("wulff_iso","wulff_to_iso_ratio"),("eta_sw","eta_switch_15")]),
+    "T2": ("results_t2.json", [("max_basal","max_basal_diff"),("max_pI_12","max_pI_12_diff"),("max_pII_12","max_pII_12_diff"),("max_pI_hex6","max_pI_hex6_diff"),("max_pII_hex6","max_pII_hex6_diff"),("wulff_iso","wulff_to_iso_ratio"),("eta_sw_pII","eta_switch_15_vs_pII"),("eta_sw_pI","eta_switch_15_vs_pI")]),
     "T3": ("results_t3.json", [("b2_0","b2_crit_tau0"),("b2_m0p02","b2_crit_tau_m0p02"),("b2_p0p02","b2_crit_tau_p0p02"),("log10_R","log10_R_phi1e4_B40"),("B_cross","B_cross_phi1e4")]),
     "T4": ("results_t4.json", [("f_s40","f_strain_40deg_sig0p2"),("th_app40","theta_app_40deg_sig0p2"),("g_att_u2","g_att_40deg_u2"),("th_inv_d4","theta_inv_tip4p_d4"),("dth_dlnA","dth_dlnA_tip4p_d4_deg")]),
 }

@@ -61,15 +61,34 @@ double exp_decay_g_quad(double u, double c) {
     return num / V;
 }
 
-double f_wb_pI(double c) {
+double f_wb_pI_hex6(double c) {
     if (c >= 0.0) return (1.0 - c) * (3.0 - c) / 6.0;
     return 1.0 - (1.0 + c) * (3.0 + c) / 6.0;
 }
 
-double f_wb_pII(double c) {
+double f_wb_pII_hex6(double c) {
     if (c >= 0.5) return (2.0 / 3.0) * (1.0 - c) * (1.0 - c);
     if (c >= -0.5) return 0.5 - (2.0 / 3.0) * c;
     return 1.0 - (2.0 / 3.0) * (1.0 + c) * (1.0 + c);
+}
+
+double f_wb_12(double c, double rho) {
+    if (c < 0.0) return 1.0 - f_wb_12(-c, rho);
+    const double s3 = std::sqrt(3.0);
+    const double D = 4.0 * rho - s3 * (1.0 + rho * rho);
+    const double x2 = s3 * rho - 1.0;
+    const double x3 = 2.0 - s3 * rho;
+    if (c >= x2) return (1.0 - c) * (4.0 * rho - s3 * (1.0 + c)) / (6.0 * D);
+    if (c >= x3) return (1.0 / 3.0) + s3 * (c * c - 4.0 * c + 1.0) / (18.0 * D);
+    return 0.5 - rho * c / (3.0 * D);
+}
+
+double max_diff_wb_12(double rho) {
+    const double s3 = std::sqrt(3.0);
+    const double D = 4.0 * rho - s3 * (1.0 + rho * rho);
+    const double disc2 = 48.0 - 108.0 * D * (8.0 * s3 - 27.0 * D);
+    const double c_star = (4.0 * s3 + std::sqrt(disc2)) / (54.0 * D);
+    return std::abs(f_wb_12(c_star, rho) - f_cnt(c_star));
 }
 
 double log_sum_exp(double a, double b) {
@@ -89,14 +108,21 @@ int main() {
     double p2_30 = 30.0 * kPi / 180.0;
     double gstar_125 = -std::cos(th125) * (std::cos(th125 + p2_30) - std::cos(th125)) / std::sin(p2_30);
 
-    // T2: Wulff-Winterbottom exact max differences and TIP4P/Ice Wulff/iso ratio
+    // T2: Wulff-Winterbottom exact max differences (12-sided TIP4P/Ice + 6-sided limits) and Wulff/iso ratio
     double max_basal = 1.0 / (6.0 * std::sqrt(3.0));
-    double c_pI = (2.0 + std::sqrt(13.0)) / 9.0;
-    double max_pI = std::abs(f_wb_pI(c_pI) - f_cnt(c_pI));
-    double max_pII = std::abs(f_wb_pII(1.0 / 3.0) - f_cnt(1.0 / 3.0));
-    double wulff_iso = (4.0 * std::sqrt(3.0) * 27.2 * 31.6 * 31.6) / ((4.0 * kPi / 3.0) * 29.8 * 29.8 * 29.8);
-    double fp1_15 = f_wb_pI(15.0 / 31.6);
-    double eta_sw = ((1.0 - 2.0 * fp1_15) * 27.2) / 15.0;
+    double c_pI_hex6 = (2.0 + std::sqrt(13.0)) / 9.0;
+    double max_pI_hex6 = std::abs(f_wb_pI_hex6(c_pI_hex6) - f_cnt(c_pI_hex6));
+    double max_pII_hex6 = std::abs(f_wb_pII_hex6(1.0 / 3.0) - f_cnt(1.0 / 3.0));
+    double rho_pI = 30.7 / 31.6;
+    double rho_pII = 31.6 / 30.7;
+    double max_pI_12 = max_diff_wb_12(rho_pI);
+    double max_pII_12 = max_diff_wb_12(rho_pII);
+    double A12 = 6.0 * (4.0 * 31.6 * 30.7 - std::sqrt(3.0) * (31.6 * 31.6 + 30.7 * 30.7));
+    double wulff_iso = (2.0 * 27.2 * A12) / ((4.0 * kPi / 3.0) * 29.8 * 29.8 * 29.8);
+    double fp1_15 = f_wb_12(15.0 / 31.6, rho_pI);
+    double fp2_15 = f_wb_12(15.0 / 30.7, rho_pII);
+    double eta_sw_pII = ((1.0 - 2.0 * fp2_15) * 27.2) / 15.0;
+    double eta_sw_pI = ((1.0 - 2.0 * fp1_15) * 27.2) / 15.0;
 
     // T3: LT patch b^2_crit and rare active-site crossover
     auto b2_crit = [](double tau_t) {
@@ -124,8 +150,9 @@ int main() {
     std::cout << std::setprecision(17)
               << "{\n"
               << "  \"T1\": {\"f_LT_wvb5\": " << f_lt_wvb5 << ", \"f_fold_90\": " << f_fold_90 << ", \"gstar_2506_125\": " << gstar_125 << "},\n"
-              << "  \"T2\": {\"max_basal\": " << max_basal << ", \"max_pI\": " << max_pI << ", \"max_pII\": " << max_pII
-              << ", \"wulff_iso\": " << wulff_iso << ", \"eta_sw\": " << eta_sw << "},\n"
+              << "  \"T2\": {\"max_basal\": " << max_basal << ", \"max_pI_12\": " << max_pI_12 << ", \"max_pII_12\": " << max_pII_12
+              << ", \"max_pI_hex6\": " << max_pI_hex6 << ", \"max_pII_hex6\": " << max_pII_hex6
+              << ", \"wulff_iso\": " << wulff_iso << ", \"eta_sw_pII\": " << eta_sw_pII << ", \"eta_sw_pI\": " << eta_sw_pI << "},\n"
               << "  \"T3\": {\"b2_0\": " << b2_crit(0.0) << ", \"b2_m0p02\": " << b2_crit(-0.02) << ", \"b2_p0p02\": " << b2_crit(0.02)
               << ", \"log10_R\": " << log10_R << ", \"B_cross\": " << B_cross << "},\n"
               << "  \"T4\": {\"f_s40\": " << f_s40 << ", \"th_app40\": " << th_app40 << ", \"g_att_u2\": " << g_att_u2
