@@ -100,7 +100,7 @@ def check_repo_docs():
     for root, dirs, files in os.walk("."):
         dirs[:] = sorted(d for d in dirs if d not in {".git", "__pycache__", "papers_private"})
         for fn in sorted(files):
-            if fn.endswith((".md", ".py", ".cpp", ".sh", ".json", ".jsonl")):
+            if fn.endswith((".md", ".py", ".cpp", ".sh", ".json", ".jsonl", ".txt", ".slurm")):
                 p = os.path.join(root, fn)
                 txt = open(p, encoding="utf-8", errors="replace").read()
                 # Skip scanning md_check.py itself for its own leak-pattern regex strings!

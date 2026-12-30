@@ -12,7 +12,8 @@ Partial result on Physics Commons problem **PC-2222** (`PC-002222`), explicitly 
 - `src/ising_cnt.cpp` & `scripts/analyze_ising.py`: Zero-dependency ISO C++17 3D simple-cubic Ising lattice-gas Monte Carlo engine (exact `2x2x2` selftest, thermodynamic integration for $\theta_{\mathrm{Young}}$, hard-window Umbrella Sampling + WHAM/MLE stitching for reversible barriers, cluster-shape descriptors, and 6- vs 18-neighbor connectivity check).
 - `src/crosscheck.cpp`: Independent zero-dependency ISO C++17 (`-std=c++17 -O2 -Wall -Wextra -Werror`) cross-check for Theorems 1–4.
 - `scripts/audit_literature.py`: Dynamic primary-source printed-PDF audit (`10` calculation-verified checks, zero hardcoded booleans, `17` manual-reading-only entries).
-- `scripts/tamper_tests.py`: 38-test adversarial math, code, prose-sync, audit, and manifest tamper suite.
+- `raw/`: Complete self-contained Theorem 5 inputs (`pilot_runs/` 99 JSONs, `h028_runs/` 332 JSONs, 422 KB total), exact sanitized `run_commands.txt` (all 431 commands matching JSON window bounds and seeds), `slurm_templates/`, and `raw/README.md`.
+- `scripts/tamper_tests.py`: 40-test adversarial math, code, prose-sync, raw-input, normalization-consistency, audit, and manifest tamper suite.
 - `scripts/build_manifest.py` & `manifest.json`: SHA-256 verification manifest.
 - `scripts/md_check.py`: Markdown math-delimiter balance, header-structure, and leak checker.
 - `verify.sh`: End-to-end verification entry point (refuses `-O` / `PYTHONOPTIMIZE=1`).
@@ -24,7 +25,7 @@ Partial result on Physics Commons problem **PC-2222** (`PC-002222`), explicitly 
 bash verify.sh
 ```
 
-Note: The 3D Ising Umbrella Sampling and thermodynamic-integration raw histograms were generated on NERSC Perlmutter CPU nodes via Slurm (`-A m5446 -C cpu -q shared`), summarized into `data/results_t5.json`. `verify.sh` recompiles `src/ising_cnt.cpp` under `-Werror`, reruns the exact `2x2x2` brute-force selftest, reruns Theorems 1–4, the literature audit, the C++17 analytical cross-check, the 38 tamper tests, Markdown/leak checks, and SHA-256 manifest verification.
+Note: The 3D Ising Umbrella Sampling and thermodynamic-integration raw histograms were generated on NERSC Perlmutter CPU nodes via Slurm (`-A m5446 -C cpu -q shared`; sanitized templates in `raw/slurm_templates/` and exact commands in `raw/run_commands.txt`) and are committed directly under `raw/`. `bash verify.sh` rebuilds `data/results_t5.json` from `raw/` via `scripts/build_results_t5.py raw`, recompiles `src/ising_cnt.cpp` under `-Werror`, reruns the exact `2x2x2` brute-force selftest, reruns Theorems 1–4, the literature audit, the C++17 analytical cross-check, the 40 tamper tests, Markdown/leak checks, and SHA-256 manifest verification.
 
 ## License
 

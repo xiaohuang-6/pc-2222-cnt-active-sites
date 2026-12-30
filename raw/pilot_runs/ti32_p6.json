@@ -1,0 +1,9 @@
+{
+  "mode": "ti",
+  "L": 32, "D": 28, "T_over_J": 3,
+  "pattern": "uniform", "patch_w": 0, "period": 0,
+  "m_coex": 0, "m_coex_se": 0,
+  "rows": [
+    {"lambda": 0.3, "H1": 0.3, "Hs": 0.3, "m1_liq": 0.9055664063, "m1_liq_se": 0.0001911448482, "m1_vap": -0.7998157959, "m1_vap_se": 0.0006121715315, "ms_liq": 0.9055664062, "ms_vap": -0.7998157959, "mbulk_liq": 0.9458282471, "mbulk_vap": -0.945717041}
+  ]
+}

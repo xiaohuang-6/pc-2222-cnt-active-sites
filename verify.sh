@@ -13,7 +13,7 @@ for arg in "$@"; do
 done
 
 PY="python3 -B"
-echo "=== [1/7] Optimize-flag refusal check ==="
+echo "=== [1/8] Optimize-flag refusal check ==="
 if python3 -O -B scripts/prove_theorem_1.py >/dev/null 2>&1; then
   echo "ERROR: prove_theorem_1.py failed to refuse -O" >&2; exit 1
 fi
@@ -22,16 +22,19 @@ if PYTHONOPTIMIZE=1 python3 -B scripts/prove_theorem_2.py >/dev/null 2>&1; then
 fi
 echo "OK: -O and PYTHONOPTIMIZE=1 refused (exit 2)"
 
-echo "=== [2/7] Theorems 1-4 (SymPy + 80-dps python-flint Arb) ==="
+echo "=== [2/8] Theorems 1-4 (SymPy + 80-dps python-flint Arb) ==="
 $PY scripts/prove_theorem_1.py
 $PY scripts/prove_theorem_2.py
 $PY scripts/prove_theorem_3.py
 $PY scripts/prove_theorem_4.py
 
-echo "=== [3/7] Dynamic primary-source PDF audit ==="
+echo "=== [3/8] Theorem 5 full rebuild from committed raw/ inputs ==="
+$PY scripts/build_results_t5.py raw
+
+echo "=== [4/8] Dynamic primary-source PDF audit ==="
 $PY scripts/audit_literature.py
 
-echo "=== [4/7] Zero-warning ISO C++17 cross-check & 3D Ising exact 2x2x2 selftest ==="
+echo "=== [5/8] Zero-warning ISO C++17 cross-check & 3D Ising exact 2x2x2 selftest ==="
 TMPBIN=$(mktemp -d)
 trap 'rm -rf "$TMPBIN"' EXIT
 g++ -std=c++17 -O2 -Wall -Wextra -Werror -o "$TMPBIN/crosscheck" src/crosscheck.cpp
@@ -58,15 +61,15 @@ for k, (fn, pairs) in mapping.items():
     print(f"CPP_CROSSCHECK {k}: max_rel_err={mx:.3e}")
 PY
 
-echo "=== [5/7] Adversarial tamper suite ==="
+echo "=== [6/8] Adversarial tamper suite ==="
 $PY scripts/tamper_tests.py
 
-echo "=== [6/7] Markdown math, hygiene, and leak checks ==="
+echo "=== [7/8] Markdown math, hygiene, and leak checks ==="
 $PY scripts/md_check.py repo
 PYC_COUNT=$(find . -name '*.pyc' -o -name '__pycache__' | wc -l)
 echo "PYC_COUNT=${PYC_COUNT}"
 test "$PYC_COUNT" -eq 0
 
-echo "=== [7/7] SHA-256 manifest verification ==="
+echo "=== [8/8] SHA-256 manifest verification ==="
 $PY scripts/build_manifest.py verify
 echo "VERIFY_ALL=PASS"

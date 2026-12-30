@@ -1,0 +1,9 @@
+{
+  "mode": "ti",
+  "L": 24, "D": 24, "T_over_J": 3,
+  "pattern": "checkerboard", "patch_w": 1, "period": 0,
+  "m_coex": 0, "m_coex_se": 0,
+  "rows": [
+    {"lambda": 0.3, "H1": -0.4, "Hs": 0.12, "m1_liq": 0.8413916667, "m1_liq_se": 0.0005060344627, "m1_vap": -0.8865861111, "m1_vap_se": 0.0005611683237, "ms_liq": 0.8556506944, "ms_vap": -0.8750034722, "mbulk_liq": 0.9456579861, "mbulk_vap": -0.9459965278}
+  ]
+}

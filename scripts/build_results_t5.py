@@ -102,8 +102,13 @@ def compact_barrier(b, f1=None, f_basin=None):
     return keep
 
 
+def logsumexp(a, b):
+    m = max(a, b)
+    return m + math.log(math.exp(a - m) + math.exp(b - m))
+
+
 def main():
-    base = sys.argv[1] if len(sys.argv) > 1 else os.path.abspath(os.path.join(os.path.dirname(__file__), "../../work"))
+    base = sys.argv[1] if len(sys.argv) > 1 else os.path.abspath(os.path.join(os.path.dirname(__file__), "../raw"))
     pilot = os.path.join(base, "pilot_runs")
     h028 = os.path.join(base, "h028_runs")
 
@@ -344,53 +349,83 @@ def main():
     }
 
     sp_summary = []
+    ln576 = math.log(576.0)
     for pref in ["sp1h2_28", "sp2h2_28", "sp2h4_28", "sp3h1_28", "sp3h2_28"]:
         c = barriers_compact[pref]
         m = c["meta"]
-        phi = (m["patch_w"] ** 2) / 576.0
+        n_site = m["patch_w"] ** 2
+        n_bg = 576 - n_site
+        phi = n_site / 576.0
         f_cb_wall = f_cnt(phi)  # capped cos(theta_s) = 1.0
         dG_b = c["dG_basin"]
         sG_b = c["dG_star_abs_se"]
         dG_a = c["dG_star_abs"]
-        dG_w24 = dG_b + math.log(576.0)
+        # Consistent per-surface-site (norm=576) L=24 full-wall scale:
+        # (1) active patch alone on norm=576 scale
+        dG_w_patch = dG_b + ln576
+        dG_w_patch_nb = dG_a + ln576
+        # (2) full 24x24 wall including the (576 - w^2) neutral background sites at u00_28 rate
+        ln_r_patch = -dG_w_patch
+        ln_r_bg = math.log(n_bg / 576.0) - dG_u00
+        ln_r_tot = logsumexp(ln_r_patch, ln_r_bg)
+        dG_w_tot = -ln_r_tot
+        p_site = math.exp(ln_r_patch - ln_r_tot)
+        p_bg = math.exp(ln_r_bg - ln_r_tot)
+        sG_w_tot = math.hypot(p_site * sG_b, p_bg * sG_u00)
+        dG_w_tot_nb = -logsumexp(-dG_w_patch_nb, ln_r_bg)
+        # Delta and rate enhancement vs u00_28 (d(dG_tot - dG_u00)/d(dG_u00) = p_bg - 1 = -p_site)
+        dd_patch = dG_w_patch - dG_u00
+        dd_patch_se = math.hypot(sG_b, sG_u00)
+        dd_tot = dG_w_tot - dG_u00
+        dd_tot_se = p_site * math.hypot(sG_b, sG_u00)
         sh = c["shape_at_nstar"]
-        phi_fp = (m["patch_w"] ** 2) / sh["base_area"] if sh and sh["base_area"] > 0 else 0.0
+        phi_fp = n_site / sh["base_area"] if sh and sh["base_area"] > 0 else 0.0
         f_cb_fp = f_cnt(min(1.0, phi_fp))
         f_y_exact = f_cnt(cos_arr / 4.0) if pref == "sp2h2_28" else None
-        # Separate neutral-wall offset (dG_hom cancels identically!)
-        ex_wall, ex_wall_se = ratio_se((f_cb_wall / f_u00) * dG_u00, (f_cb_wall / f_u00) * sG_u00, dG_b, sG_b)
-        ex_fp, ex_fp_se = ratio_se((f_cb_fp / f_u00) * dG_u00, (f_cb_fp / f_u00) * sG_u00, dG_b, sG_b)
-        ex_full, ex_full_se = ratio_se((f_cb_wall / f_u00) * dG_u00, (f_cb_wall / f_u00) * sG_u00, dG_w24, sG_b)
-        u00_over_b, u00_over_b_se = ratio_se(dG_u00, sG_u00, dG_b, sG_b)
-        u00_over_a = dG_u00 / dG_a
+        R_patch = dG_w_patch / dG_hom_abs
+        R_tot = dG_w_tot / dG_hom_abs
+        # Consistent norm=576 Cassie-Baxter excess factors after removing 1.1903x neutral-wall offset (dG_hom cancels!)
+        ex_w_tot, ex_w_tot_se = ratio_se((f_cb_wall / f_u00) * dG_u00, (f_cb_wall / f_u00) * sG_u00, dG_w_tot, sG_w_tot)
+        ex_fp_tot, ex_fp_tot_se = ratio_se((f_cb_fp / f_u00) * dG_u00, (f_cb_fp / f_u00) * sG_u00, dG_w_tot, sG_w_tot)
+        ex_w_patch, ex_w_patch_se = ratio_se((f_cb_wall / f_u00) * dG_u00, (f_cb_wall / f_u00) * sG_u00, dG_w_patch, sG_b)
+        ex_fp_patch, ex_fp_patch_se = ratio_se((f_cb_fp / f_u00) * dG_u00, (f_cb_fp / f_u00) * sG_u00, dG_w_patch, sG_b)
         sp_entry = {
             "case": pref,
             "patch_w": m["patch_w"], "H_site_over_J": m["h_site"],
             "phi_wall": round(phi, 6),
             "n_pre": c["n_pre"], "n_star": c["n_star"],
-            "dG_basin": round(dG_b, 4), "dG_basin_se": sG_b,
-            "dG_abs_nobasin": round(dG_a, 4), "F_basin": c["F_basin"],
-            "dG_wall24_with_ln576": round(dG_w24, 4),
-            "delta_vs_u00_wall24": round(dG_w24 - dG_u00, 4),
-            "delta_vs_u00_wall24_se": round(math.hypot(sG_b, sG_u00), 4),
-            "R_site_over_hom": round(dG_b / dG_hom_abs, 4),
-            "R_wall24_over_hom": round(dG_w24 / dG_hom_abs, 4),
+            "dG_basin_norm1_raw": round(dG_b, 4), "dG_basin_se": sG_b,
+            "dG_abs_nobasin_norm1_raw": round(dG_a, 4), "F_basin": c["F_basin"],
+            "dG_wall24_patch_only": round(dG_w_patch, 4),
+            "dG_wall24_patch_nobasin": round(dG_w_patch_nb, 4),
+            "dG_wall24_tot": round(dG_w_tot, 4),
+            "dG_wall24_tot_se": round(sG_w_tot, 4),
+            "dG_wall24_tot_nobasin": round(dG_w_tot_nb, 4),
+            "p_site_frac_of_wall_rate": round(p_site, 4),
+            "delta_patch_vs_u00": round(dd_patch, 4),
+            "delta_patch_vs_u00_se": round(dd_patch_se, 4),
+            "rate_enhancement_patch_vs_u00": round(math.exp(-dd_patch), 2),
+            "delta_tot_vs_u00": round(dd_tot, 4),
+            "delta_tot_vs_u00_se": round(dd_tot_se, 4),
+            "rate_enhancement_tot_vs_u00": round(math.exp(-dd_tot), 2),
+            "R_patch_norm576_over_hom": round(R_patch, 4),
+            "R_tot_norm576_over_hom": round(R_tot, 4),
             "f_CB_wall": round(f_cb_wall, 4),
             "f_CB_footprint": round(f_cb_fp, 4),
             "f_Young_exact_TI": round(f_y_exact, 4) if f_y_exact is not None else None,
-            "breakdown_factor_CB_wall_per_site": round(f_cb_wall / (dG_b / dG_hom_abs), 4),
-            "breakdown_factor_CB_wall_full_L24": round(f_cb_wall / (dG_w24 / dG_hom_abs), 4),
-            "breakdown_factor_CB_fp_per_site": round(f_cb_fp / (dG_b / dG_hom_abs), 4),
             "neutral_wall_offset_abs": round(nw_off_abs, 4),
-            "excess_factor_CB_wall_vs_u00": round(ex_wall, 4),
-            "excess_factor_CB_wall_vs_u00_se": round(ex_wall_se, 4),
-            "excess_factor_CB_fp_vs_u00": round(ex_fp, 4),
-            "excess_factor_CB_fp_vs_u00_se": round(ex_fp_se, 4),
-            "excess_factor_CB_wall_full_L24_vs_u00": round(ex_full, 4),
-            "excess_factor_CB_wall_full_L24_vs_u00_se": round(ex_full_se, 4),
-            "ratio_u00_over_dG_basin": round(u00_over_b, 4),
-            "ratio_u00_over_dG_basin_se": round(u00_over_b_se, 4),
-            "ratio_u00_over_dG_abs_nobasin": round(u00_over_a, 4),
+            "raw_CB_wall_over_R_tot": round(f_cb_wall / R_tot, 4),
+            "excess_CB_wall_tot_vs_u00": round(ex_w_tot, 4),
+            "excess_CB_wall_tot_vs_u00_se": round(ex_w_tot_se, 4),
+            "raw_CB_fp_over_R_tot": round(f_cb_fp / R_tot, 4),
+            "excess_CB_fp_tot_vs_u00": round(ex_fp_tot, 4),
+            "excess_CB_fp_tot_vs_u00_se": round(ex_fp_tot_se, 4),
+            "raw_CB_wall_over_R_patch": round(f_cb_wall / R_patch, 4),
+            "excess_CB_wall_patch_vs_u00": round(ex_w_patch, 4),
+            "excess_CB_wall_patch_vs_u00_se": round(ex_w_patch_se, 4),
+            "raw_CB_fp_over_R_patch": round(f_cb_fp / R_patch, 4),
+            "excess_CB_fp_patch_vs_u00": round(ex_fp_patch, 4),
+            "excess_CB_fp_patch_vs_u00_se": round(ex_fp_patch_se, 4),
             "site_frac_observed": round(sh["site_frac"], 4) if sh else None,
             "site_frac_expected_if_pinned": round(phi_fp, 4),
             "site_frac_ratio_obs_over_pinned": round(sh["site_frac"] / phi_fp, 4) if (sh and phi_fp > 0) else None,
@@ -402,15 +437,33 @@ def main():
             w_sp2 = (c_sp2 - c_u00) / (c_u02 - c_u00)
             dG_sp2_base = f_y_exact * ((1.0 - w_sp2) * q_u00 + w_sp2 * q_u02)
             sG_sp2_base = f_y_exact * math.hypot((1.0 - w_sp2) * sq_u00, w_sp2 * sq_u02)
-            ex_ti, ex_ti_se = ratio_se(dG_sp2_base, sG_sp2_base, dG_b, sG_b)
             dG_sp2_lt = f_lt_exact(c_sp2, tau_avg_abs / (GAMMA_VL_HP * R_cnt_hom)) * dG_hom_abs
+            r_pt, r_pt_se = ratio_se(dG_sp2_base, sG_sp2_base, dG_w_patch, sG_b)
+            r_tt, r_tt_se = ratio_se(dG_sp2_base, sG_sp2_base, dG_w_tot, sG_w_tot)
             sp_entry["uniform_wall_interp_dG_TI"] = round(dG_sp2_base, 3)
             sp_entry["uniform_wall_interp_dG_TI_se"] = round(sG_sp2_base, 3)
-            sp_entry["excess_factor_vs_uniform_interp_TI"] = round(ex_ti, 4)
-            sp_entry["excess_factor_vs_uniform_interp_TI_se"] = round(ex_ti_se, 4)
             sp_entry["lt_abs_dG_TI"] = round(dG_sp2_lt, 3)
-            sp_entry["excess_factor_vs_lt_abs_TI"] = round(dG_sp2_lt / dG_b, 4)
+            sp_entry["patch_diff_vs_uniform_interp_TI"] = round(dG_w_patch - dG_sp2_base, 3)
+            sp_entry["patch_diff_vs_uniform_interp_TI_se"] = round(math.hypot(sG_b, sG_sp2_base), 3)
+            sp_entry["patch_pct_vs_uniform_interp_TI"] = round((dG_w_patch / dG_sp2_base - 1.0) * 100.0, 2)
+            sp_entry["patch_ratio_uniform_interp_TI"] = round(r_pt, 4)
+            sp_entry["patch_ratio_uniform_interp_TI_se"] = round(r_pt_se, 4)
+            sp_entry["patch_raw_fYoung_over_R"] = round(f_y_exact / R_patch, 4)
+            sp_entry["patch_ratio_lt_abs_TI"] = round(dG_sp2_lt / dG_w_patch, 4)
+            sp_entry["tot_diff_vs_uniform_interp_TI"] = round(dG_w_tot - dG_sp2_base, 3)
+            sp_entry["tot_diff_vs_uniform_interp_TI_se"] = round(math.hypot(sG_w_tot, sG_sp2_base), 3)
+            sp_entry["tot_pct_vs_uniform_interp_TI"] = round((dG_w_tot / dG_sp2_base - 1.0) * 100.0, 2)
+            sp_entry["tot_ratio_uniform_interp_TI"] = round(r_tt, 4)
+            sp_entry["tot_ratio_uniform_interp_TI_se"] = round(r_tt_se, 4)
+            sp_entry["tot_raw_fYoung_over_R"] = round(f_y_exact / R_tot, 4)
+            sp_entry["tot_ratio_lt_abs_TI"] = round(dG_sp2_lt / dG_w_tot, 4)
         sp_summary.append(sp_entry)
+
+    sp_by_case = {r["case"]: r for r in sp_summary}
+    sp2_diff_patch = sp_by_case["sp2h2_28"]["dG_wall24_patch_only"] - sp_by_case["sp2h4_28"]["dG_wall24_patch_only"]
+    sp2_diff_patch_se = math.hypot(sp_by_case["sp2h2_28"]["dG_basin_se"], sp_by_case["sp2h4_28"]["dG_basin_se"])
+    sp2_diff_tot = sp_by_case["sp2h2_28"]["dG_wall24_tot"] - sp_by_case["sp2h4_28"]["dG_wall24_tot"]
+    sp2_diff_tot_se = math.hypot(sp_by_case["sp2h2_28"]["dG_wall24_tot_se"], sp_by_case["sp2h4_28"]["dG_wall24_tot_se"])
 
     # Also summarize H/J = 0.38 checkerboard comparison (completed jobs 64139652 & 64139654)
     h38_cb = {}
@@ -461,12 +514,22 @@ def main():
         "summary_uniform_and_periodic": summary_rows,
         "baseline_decompositions": baseline_decompositions,
         "active_site_summary": {
+            "normalization_note": "All barriers, deltas, and Cassie-Baxter/TI ratios use one consistent per-surface-site (norm=576) L=24 full-wall scale; mixed norm=1 vs norm=576 ratios withdrawn in revision 2.",
             "rows": sp_summary,
-            "max_breakdown_factor_below_CB": max(r["breakdown_factor_CB_wall_per_site"] for r in sp_summary),
-            "max_breakdown_factor_full_L24": max(r["breakdown_factor_CB_wall_full_L24"] for r in sp_summary),
-            "max_excess_factor_CB_wall_vs_u00": max(r["excess_factor_CB_wall_vs_u00"] for r in sp_summary),
-            "max_excess_factor_CB_fp_vs_u00": max(r["excess_factor_CB_fp_vs_u00"] for r in sp_summary),
-            "max_excess_factor_full_L24_vs_u00": max(r["excess_factor_CB_wall_full_L24_vs_u00"] for r in sp_summary),
+            "sp2h4_vs_sp2h2_nonsaturation": {
+                "patch_only_drop_kBT": round(sp2_diff_patch, 3),
+                "patch_only_drop_se": round(sp2_diff_patch_se, 3),
+                "patch_only_z": round(sp2_diff_patch / sp2_diff_patch_se, 2),
+                "tot_wall_drop_kBT": round(sp2_diff_tot, 3),
+                "tot_wall_drop_se": round(sp2_diff_tot_se, 3),
+                "tot_wall_z": round(sp2_diff_tot / sp2_diff_tot_se, 2),
+            },
+            "max_raw_CB_wall_over_R_tot": max(r["raw_CB_wall_over_R_tot"] for r in sp_summary),
+            "max_excess_CB_wall_tot_vs_u00": max(r["excess_CB_wall_tot_vs_u00"] for r in sp_summary),
+            "max_excess_CB_fp_tot_vs_u00": max(r["excess_CB_fp_tot_vs_u00"] for r in sp_summary),
+            "max_raw_CB_wall_over_R_patch": max(r["raw_CB_wall_over_R_patch"] for r in sp_summary),
+            "max_excess_CB_wall_patch_vs_u00": max(r["excess_CB_wall_patch_vs_u00"] for r in sp_summary),
+            "max_rate_enhancement_tot_vs_u00": max(r["rate_enhancement_tot_vs_u00"] for r in sp_summary),
         },
         "h038_checkerboard_comparison": h38_cb,
     }
@@ -476,10 +539,10 @@ def main():
         fp.write("\n")
     print("T5 PASS: written data/results_t5.json")
     print(f"  hom28: n*={out['hom28_vs_exact_CNT']['n_star_obs']} (CNT {out['hom28_vs_exact_CNT']['n_star_CNT']}), F(n*)-F(1)={out['hom28_vs_exact_CNT']['dG_minus_F1_obs']} (CNT {out['hom28_vs_exact_CNT']['dG_CNT_exact']})")
-    print(f"  max breakdown vs f_CB_wall: {out['active_site_summary']['max_breakdown_factor_below_CB']:.3f}x (per-site), {out['active_site_summary']['max_breakdown_factor_full_L24']:.3f}x (full L=24 wall w/ +ln576)")
+    print(f"  max norm-576 CB_wall/R_tot: {out['active_site_summary']['max_raw_CB_wall_over_R_tot']:.3f}x raw, {out['active_site_summary']['max_excess_CB_wall_tot_vs_u00']:.3f}x vs u00-scaled (fp: {out['active_site_summary']['max_excess_CB_fp_tot_vs_u00']:.3f}x)")
     print(f"  H=0.38 cb1={h38_cb['cb1']['dG_star_abs']:.3f} vs cb4={h38_cb['cb4']['dG_star_abs']:.3f} (site_frac={h38_cb['cb4']['shape_at_nstar']['site_frac']:.3f})")
     for r in sp_summary:
-        print(f"  {r['case']:10s}: dG_b={r['dG_basin']:6.3f}+/-{r['dG_basin_se']:.3f} dG_w24={r['dG_wall24_with_ln576']:6.3f} (vs u00 {r['delta_vs_u00_wall24']:+.3f}) bf_CB={r['breakdown_factor_CB_wall_per_site']:.3f}x bf_fp={r['breakdown_factor_CB_fp_per_site']:.3f}x pin={r['site_frac_observed']}/{r['site_frac_expected_if_pinned']}")
+        print(f"  {r['case']:10s}: dG_patch={r['dG_wall24_patch_only']:6.3f} dG_tot={r['dG_wall24_tot']:6.3f}+/-{r['dG_wall24_tot_se']:.3f} (p={r['p_site_frac_of_wall_rate']*100:4.1f}%, vs u00 {r['delta_tot_vs_u00']:+.3f}, {r['rate_enhancement_tot_vs_u00']:4.1f}x) ex_CBw={r['excess_CB_wall_tot_vs_u00']:.3f}x ex_CBfp={r['excess_CB_fp_tot_vs_u00']:.3f}x pin={r['site_frac_observed']}/{r['site_frac_expected_if_pinned']}")
 
 
 if __name__ == "__main__":

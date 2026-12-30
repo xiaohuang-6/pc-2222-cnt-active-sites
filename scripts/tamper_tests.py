@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adversarial tamper test suite (38 tests) for PC-2222.
+"""Adversarial tamper test suite (40 tests) for PC-2222.
 Verifies that tampering with ANY theorem formula, constant, cross-check tolerance,
 audit datum, Ising physics invariant, optimize flag, or manifest SHA-256 is rejected.
 """
@@ -186,15 +186,24 @@ def run_tests():
     c2 = copy.deepcopy(cpp); c2["T4"]["g_att_u2"] += 1e-5
     passed.append(must_reject("29_cpp_t4_quad_drift", lambda: chk_cpp(c2)))
 
-    # 30-37: Theorem 5 (3D Ising MC) real physics, baseline decompositions, & convergence tamper checks
+    # 30-39: Theorem 5 (3D Ising MC) real physics, norm-576 consistency, raw inputs, & convergence tamper checks
     def chk_t5(d):
         assert d["selftest"]["pass"] is True and d["selftest"]["op_mismatch_count"] == 0
         assert 0.94 < d["ti_uniform_L32"]["m_coex"] < 0.95
         assert abs(d["ti_uniform_L32"]["rows"][0]["theta_deg"] - 90.0) < 1e-6
         assert max(abs(r["diff_L32_minus_WVB_deg"]) for r in d["ti_uniform_vs_WVB2009"]) < 0.15
         assert abs(d["hom28_vs_exact_CNT"]["rel_err_sub1_vs_CNT_pct"]) < 1.5
-        assert d["active_site_summary"]["max_breakdown_factor_below_CB"] > 2.4
-        assert d["active_site_summary"]["max_excess_factor_CB_wall_vs_u00"] > 2.0
+        a_sum = d["active_site_summary"]
+        assert "max_breakdown_factor_below_CB" not in a_sum
+        assert "max_excess_factor_CB_wall_vs_u00" not in a_sum
+        assert 1.45 < a_sum["max_raw_CB_wall_over_R_tot"] < 1.55
+        assert 1.20 < a_sum["max_excess_CB_wall_tot_vs_u00"] < 1.32
+        assert 1.00 < a_sum["max_excess_CB_fp_tot_vs_u00"] < 1.10
+        sp_map = {r["case"]: r for r in a_sum["rows"]}
+        assert "breakdown_factor_CB_wall_per_site" not in sp_map["sp3h2_28"]
+        assert 18.6 < sp_map["sp2h2_28"]["dG_wall24_tot"] < 18.9
+        assert 18.9 < sp_map["sp2h2_28"]["dG_wall24_patch_only"] < 19.2
+        assert -1.0 < sp_map["sp2h2_28"]["tot_diff_vs_uniform_interp_TI"] < -0.5
         assert 1.15 < d["baseline_decompositions"]["uniform_wall_offsets_abs"]["neutral_wall_offset_factor_fCNT_over_Ru00"] < 1.25
         assert -7.0 < d["baseline_decompositions"]["arr24_28_vs_baselines"]["interp_Rf_cos_excess_pct"] < -3.0
         assert d["ti_patterned_checks"]["arr24_exact_TI"]["ratio_exact_TI_cos_over_CB_cos"] > 2.0
@@ -212,24 +221,40 @@ def run_tests():
         ("34_t5_corrupt_arr24_ti_ratio", lambda d: d["ti_patterned_checks"]["arr24_exact_TI"].__setitem__("ratio_exact_TI_cos_over_CB_cos", 1.0)),
         ("35_t5_hide_neutral_wall_offset", lambda d: d["baseline_decompositions"]["uniform_wall_offsets_abs"].__setitem__("neutral_wall_offset_factor_fCNT_over_Ru00", 1.0)),
         ("36_t5_corrupt_arr24_excess_pct", lambda d: d["baseline_decompositions"]["arr24_28_vs_baselines"].__setitem__("interp_Rf_cos_excess_pct", -21.2)),
+        ("37_t5_reinject_mixed_norm_ratio", lambda d: d["active_site_summary"].__setitem__("max_breakdown_factor_below_CB", 2.5112)),
     ]:
         tc = copy.deepcopy(t5)
         mut(tc)
         passed.append(must_reject(nm, lambda d=tc: chk_t5(d)))
 
-    # 37: Proof prose-sync check for T4 g_att(40 deg, u=2) and T2 12-face Wulff ratio
+    # 38: Proof prose-sync check for T4 g_att, T2 12-face Wulff ratio, and withdrawn mixed-norm T5 ratios
     def chk_prose(txt):
         g_str = f"{t4['crosscheck_inputs']['g_att_40deg_u2']:.6f}"
         w_str = f"{t2['crosscheck_inputs']['wulff_to_iso_ratio']:.6f}"
         assert g_str in txt and "0.594452" not in txt
         assert w_str in txt and "1.697565" not in txt
+        for withdrawn in ["2.110", "1.739", "1.540", "-6.847"]:
+            assert withdrawn not in txt, f"withdrawn mixed-norm figure in proof.md: {withdrawn}"
+        for req in ["19.025", "18.734", "15.650", "1.254"]:
+            assert req in txt, f"missing norm-576 figure in proof.md: {req}"
         return True
 
     proof_txt = open("proof.md", encoding="utf-8").read()
     assert chk_prose(proof_txt)
-    passed.append(must_reject("37_prose_stale_t4_g_att", lambda: chk_prose(proof_txt.replace("0.857945", "0.594452"))))
+    passed.append(must_reject("38_prose_withdrawn_mixed_norm", lambda: chk_prose(proof_txt + " 2.110")))
 
-    # 38: Manifest SHA-256 tamper detection (in isolated tempdir!)
+    # 39: Raw Theorem 5 input completeness check (431 JSONs + run_commands.txt)
+    def chk_raw(p_cnt, h_cnt, has_cmds):
+        assert p_cnt == 99 and h_cnt == 332 and has_cmds is True
+        return True
+
+    np_raw = len([f for f in os.listdir("raw/pilot_runs") if f.endswith(".json")])
+    nh_raw = len([f for f in os.listdir("raw/h028_runs") if f.endswith(".json")])
+    has_cmds = os.path.exists("raw/run_commands.txt")
+    assert chk_raw(np_raw, nh_raw, has_cmds)
+    passed.append(must_reject("39_missing_raw_t5_inputs", lambda: chk_raw(np_raw, nh_raw - 1, has_cmds)))
+
+    # 40: Manifest SHA-256 tamper detection (in isolated tempdir!)
     if os.path.exists("manifest.json"):
         with tempfile.TemporaryDirectory() as td:
             shutil.copy("manifest.json", os.path.join(td, "manifest.json"))
@@ -243,9 +268,9 @@ def run_tests():
                 fp.write(b" ")
             pm = subprocess.run([sys.executable, "-B", os.path.abspath("scripts/build_manifest.py"), "verify"], cwd=td, capture_output=True)
             assert pm.returncode != 0, "Manifest verifier failed to catch 1-byte tamper!"
-        passed.append("38_manifest_sha256_1byte_tamper")
+        passed.append("40_manifest_sha256_1byte_tamper")
     else:
-        passed.append("38_manifest_not_yet_built")
+        passed.append("40_manifest_not_yet_built")
 
     print(f"TAMPER SUITE PASS: {len(passed)}/{len(passed)} rejected")
     for nm in passed:
